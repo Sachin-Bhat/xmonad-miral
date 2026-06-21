@@ -1,0 +1,108 @@
+{-# LANGUAGE ForeignFunctionInterface #-}
+
+module XMonadMiral.FFI where
+
+import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
+import Data.Int (Int32)
+import Data.Word (Word32, Word64)
+import Foreign.C.Types (CInt(..), CSize(..), CUInt(..))
+import Foreign.Ptr (Ptr)
+import Foreign.StablePtr
+  ( StablePtr
+  , castPtrToStablePtr
+  , castStablePtrToPtr
+  , deRefStablePtr
+  , freeStablePtr
+  , newStablePtr
+  )
+import Foreign.Storable (Storable(..), peekByteOff, pokeByteOff, pokeElemOff)
+import XMonadMiral.Model
+
+type ModelRef = IORef Model
+
+data CPlacement = CPlacement
+  { cPlacementWindowId :: !Word64
+  , cPlacementX :: !Int32
+  , cPlacementY :: !Int32
+  , cPlacementWidth :: !Word32
+  , cPlacementHeight :: !Word32
+  }
+
+instance Storable CPlacement where
+  sizeOf _ = 24
+  alignment _ = alignment (undefined :: Word64)
+
+  peek ptr =
+    CPlacement
+      <$> peekByteOff ptr 0
+      <*> peekByteOff ptr 8
+      <*> peekByteOff ptr 12
+      <*> peekByteOff ptr 16
+      <*> peekByteOff ptr 20
+
+  poke ptr placement = do
+    pokeByteOff ptr 0 (cPlacementWindowId placement)
+    pokeByteOff ptr 8 (cPlacementX placement)
+    pokeByteOff ptr 12 (cPlacementY placement)
+    pokeByteOff ptr 16 (cPlacementWidth placement)
+    pokeByteOff ptr 20 (cPlacementHeight placement)
+
+xm_model_create :: IO (Ptr ())
+xm_model_create = do
+  ref <- newIORef emptyModel
+  stable <- newStablePtr ref
+  pure (castStablePtrToPtr stable)
+
+xm_model_destroy :: Ptr () -> IO ()
+xm_model_destroy raw =
+  freeStablePtr (castPtrToStablePtr raw :: StablePtr ModelRef)
+
+xm_model_add_window :: Ptr () -> Word64 -> IO ()
+xm_model_add_window raw windowId =
+  withModel raw (\ref -> modifyIORef' ref (addWindow windowId))
+
+xm_model_remove_window :: Ptr () -> Word64 -> IO ()
+xm_model_remove_window raw windowId =
+  withModel raw (\ref -> modifyIORef' ref (removeWindow windowId))
+
+xm_model_focus_window :: Ptr () -> Word64 -> IO ()
+xm_model_focus_window raw windowId =
+  withModel raw (\ref -> modifyIORef' ref (focusWindow windowId))
+
+xm_model_toggle_layout :: Ptr () -> IO ()
+xm_model_toggle_layout raw =
+  withModel raw (\ref -> modifyIORef' ref toggleLayout)
+
+xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize
+xm_model_layout raw (CInt x) (CInt y) (CUInt width) (CUInt height) outPlacements (CSize capacity) = do
+  ref <- modelRef raw
+  model <- readIORef ref
+  let placements = placementsFor
+        (fromIntegral x)
+        (fromIntegral y)
+        (fromIntegral width)
+        (fromIntegral height)
+        model
+      capacityInt = fromIntegral capacity
+      visiblePlacements = take capacityInt placements
+  mapM_ (pokePlacement outPlacements) (zip [0..] visiblePlacements)
+  pure (fromIntegral (length placements))
+
+withModel :: Ptr () -> (ModelRef -> IO a) -> IO a
+withModel raw action = modelRef raw >>= action
+
+modelRef :: Ptr () -> IO ModelRef
+modelRef raw =
+  deRefStablePtr (castPtrToStablePtr raw :: StablePtr ModelRef)
+
+pokePlacement :: Ptr CPlacement -> (Int, Placement) -> IO ()
+pokePlacement outPlacements (index, Placement windowId (Rect x y width height)) =
+  pokeElemOff outPlacements index (CPlacement windowId x y width height)
+
+foreign export ccall xm_model_create :: IO (Ptr ())
+foreign export ccall xm_model_destroy :: Ptr () -> IO ()
+foreign export ccall xm_model_add_window :: Ptr () -> Word64 -> IO ()
+foreign export ccall xm_model_remove_window :: Ptr () -> Word64 -> IO ()
+foreign export ccall xm_model_focus_window :: Ptr () -> Word64 -> IO ()
+foreign export ccall xm_model_toggle_layout :: Ptr () -> IO ()
+foreign export ccall xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize

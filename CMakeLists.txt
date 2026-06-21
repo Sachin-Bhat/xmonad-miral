@@ -9,6 +9,126 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(FindPkgConfig)
 pkg_check_modules(MIRAL REQUIRED IMPORTED_TARGET miral)
 
+find_program(GHC_EXECUTABLE ghc REQUIRED)
+
+execute_process(
+  COMMAND "${GHC_EXECUTABLE}" --print-libdir
+  OUTPUT_VARIABLE GHC_LIBDIR
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  COMMAND_ERROR_IS_FATAL ANY
+)
+
+execute_process(
+  COMMAND "${GHC_EXECUTABLE}" --numeric-version
+  OUTPUT_VARIABLE GHC_VERSION
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  COMMAND_ERROR_IS_FATAL ANY
+)
+
+file(GLOB_RECURSE GHC_RTS_CANDIDATES CONFIGURE_DEPENDS
+  "${GHC_LIBDIR}/libHSrts*thr-ghc${GHC_VERSION}.so"
+  "${GHC_LIBDIR}/*/libHSrts*thr-ghc${GHC_VERSION}.so"
+)
+
+if(NOT GHC_RTS_CANDIDATES)
+  message(FATAL_ERROR "Could not find threaded GHC RTS library below ${GHC_LIBDIR}")
+endif()
+
+list(GET GHC_RTS_CANDIDATES 0 GHC_RTS_LIBRARY)
+get_filename_component(GHC_RTS_LIBRARY_DIR "${GHC_RTS_LIBRARY}" DIRECTORY)
+
+file(GLOB_RECURSE GHC_HSFFI_HEADERS CONFIGURE_DEPENDS
+  "${GHC_LIBDIR}/include/HsFFI.h"
+  "${GHC_LIBDIR}/*/include/HsFFI.h"
+  "${GHC_LIBDIR}/*/*/include/HsFFI.h"
+)
+
+if(NOT GHC_HSFFI_HEADERS)
+  message(FATAL_ERROR "Could not find HsFFI.h below ${GHC_LIBDIR}")
+endif()
+
+list(GET GHC_HSFFI_HEADERS 0 GHC_HSFFI_HEADER)
+get_filename_component(GHC_HSFFI_INCLUDE_DIR "${GHC_HSFFI_HEADER}" DIRECTORY)
+
+set(XM_HS_OBJECT_DIR "${CMAKE_BINARY_DIR}/hs-ffi")
+set(XM_MODEL_SHARED_LIBRARY "${CMAKE_BINARY_DIR}/libxmonad_miral_model.so")
+set(XM_MODEL_TEST_EXE "${CMAKE_BINARY_DIR}/model-test")
+
+add_custom_command(
+  OUTPUT "${XM_MODEL_TEST_EXE}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/hs-tests"
+  COMMAND
+    "${GHC_EXECUTABLE}"
+    -dynamic
+    "-i${CMAKE_SOURCE_DIR}/src/hs"
+    "${CMAKE_SOURCE_DIR}/test/hs/ModelTest.hs"
+    -outputdir "${CMAKE_BINARY_DIR}/hs-tests"
+    -odir "${CMAKE_BINARY_DIR}/hs-tests"
+    -hidir "${CMAKE_BINARY_DIR}/hs-tests"
+    -o "${XM_MODEL_TEST_EXE}"
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
+    "${CMAKE_SOURCE_DIR}/test/hs/ModelTest.hs"
+  VERBATIM
+)
+
+add_custom_target(model_test ALL
+  DEPENDS "${XM_MODEL_TEST_EXE}"
+)
+
+add_custom_command(
+  OUTPUT "${XM_MODEL_SHARED_LIBRARY}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${XM_HS_OBJECT_DIR}"
+  COMMAND
+    "${GHC_EXECUTABLE}"
+    -dynamic
+    -shared
+    -fPIC
+    -threaded
+    -no-hs-main
+    "-i${CMAKE_SOURCE_DIR}/src/hs"
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+    -outputdir "${XM_HS_OBJECT_DIR}"
+    -odir "${XM_HS_OBJECT_DIR}"
+    -hidir "${XM_HS_OBJECT_DIR}"
+    "-optl-Wl,-rpath,${GHC_RTS_LIBRARY_DIR}"
+    -o "${XM_MODEL_SHARED_LIBRARY}"
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+  VERBATIM
+)
+
+add_custom_target(xmonad_miral_model_ffi ALL
+  DEPENDS "${XM_MODEL_SHARED_LIBRARY}"
+)
+
+add_library(xmonad_miral_model SHARED IMPORTED GLOBAL)
+set_target_properties(xmonad_miral_model PROPERTIES
+  IMPORTED_LOCATION "${XM_MODEL_SHARED_LIBRARY}"
+)
+add_dependencies(xmonad_miral_model xmonad_miral_model_ffi)
+
+add_executable(model-bridge-smoke
+  src/cpp/model_bridge_smoke.cpp
+)
+
+target_include_directories(model-bridge-smoke
+  PRIVATE
+    include
+    "${GHC_HSFFI_INCLUDE_DIR}"
+)
+
+target_link_libraries(model-bridge-smoke
+  PRIVATE
+    xmonad_miral_model
+    "${GHC_RTS_LIBRARY}"
+)
+
+set_target_properties(model-bridge-smoke PROPERTIES
+  BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
+)
+
 add_executable(xmonad-miral
   src/cpp/main.cpp
 )
