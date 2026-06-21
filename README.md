@@ -89,3 +89,7 @@ Then connect a Wayland client in another shell:
 export XDG_RUNTIME_DIR="$(pwd)/build/runtime"
 WAYLAND_DISPLAY=xmonad-miral-test mir_demo_client_wayland
 ```
+
+## License
+
+BSD-3-Clause. See [LICENSE](LICENSE).
