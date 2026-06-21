@@ -18,8 +18,10 @@ import Foreign.StablePtr
 import Foreign.Storable (Storable(..), peekByteOff, pokeByteOff, pokeElemOff)
 import XMonadMiral.Model
 
+-- C++ owns MirAL objects; Haskell owns only model state behind this StablePtr.
 type ModelRef = IORef Model
 
+-- Manual mirror of include/xmonad_miral_model.h:xm_placement.
 data CPlacement = CPlacement
   { cPlacementWindowId :: !Word64
   , cPlacementX :: !Int32
@@ -86,6 +88,7 @@ xm_model_layout raw (CInt x) (CInt y) (CUInt width) (CUInt height) outPlacements
       capacityInt = fromIntegral capacity
       visiblePlacements = take capacityInt placements
   mapM_ (pokePlacement outPlacements) (zip [0..] visiblePlacements)
+  -- Report the full count so C++ can retry if its buffer was too small.
   pure (fromIntegral (length placements))
 
 withModel :: Ptr () -> (ModelRef -> IO a) -> IO a

@@ -35,6 +35,7 @@ void XMonadMiralPolicy::handle_modify_window(
 {
     miral::FloatingWindowManager::handle_modify_window(window_info, modifications);
 
+    // Ignore the modify callbacks caused by our own tools.modify_window calls.
     if (!applying_layout)
         request_retile();
 }
@@ -82,6 +83,7 @@ void XMonadMiralPolicy::advise_end()
 {
     miral::WindowManagementPolicy::advise_end();
 
+    // Apply one layout pass after MirAL finishes a batch of related callbacks.
     if (!retile_requested)
         return;
 

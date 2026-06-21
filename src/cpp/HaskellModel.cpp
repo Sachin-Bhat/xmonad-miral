@@ -40,6 +40,7 @@ auto HaskellModel::layout(mir::geometry::Rectangle const& output, std::size_t ca
     auto effective_capacity = std::max<std::size_t>(capacity, 1);
     std::vector<xm_placement> placements(effective_capacity);
 
+    // xm_model_layout follows the C pattern: fill what fits, return required.
     auto required = xm_model_layout(
         handle,
         output.top_left.x.as_int(),

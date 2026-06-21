@@ -34,6 +34,8 @@ private:
     void retile();
 
     std::shared_ptr<HaskellModel> model;
+
+    // Keep MirAL windows in C++; expose only stable integer IDs to Haskell.
     std::map<miral::Window, std::uint64_t> ids_by_window;
     std::map<std::uint64_t, miral::Window> windows_by_id;
     std::uint64_t next_window_id = 1;

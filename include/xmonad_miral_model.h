@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+/* Opaque StablePtr-backed Haskell model handle. */
 typedef void* xm_model_handle;
 
 typedef struct xm_placement
@@ -25,6 +26,8 @@ void xm_model_add_window(xm_model_handle model, uint64_t window_id);
 void xm_model_remove_window(xm_model_handle model, uint64_t window_id);
 void xm_model_focus_window(xm_model_handle model, uint64_t window_id);
 void xm_model_toggle_layout(xm_model_handle model);
+
+/* Returns the total placements required; writes only as many as capacity. */
 size_t xm_model_layout(
     xm_model_handle model,
     int32_t x,
