@@ -2,6 +2,10 @@
 
 Experimental MirAL backend spike for xmonad-style Wayland window management.
 
+## Screenshot
+
+![xmonad-miral running on Artix](assets/xmonad-miral-on-artix.png)
+
 ## Dependency Discovery
 
 The build uses `pkg-config` to discover MirAL:
