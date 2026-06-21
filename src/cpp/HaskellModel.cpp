@@ -1,0 +1,67 @@
+#include "HaskellModel.h"
+
+#include <algorithm>
+#include <stdexcept>
+
+HaskellModel::HaskellModel() : handle{xm_model_create()}
+{
+    if (handle == nullptr)
+        throw std::runtime_error{"xm_model_create returned null"};
+}
+
+HaskellModel::~HaskellModel()
+{
+    if (handle != nullptr)
+        xm_model_destroy(handle);
+}
+
+void HaskellModel::add_window(std::uint64_t window_id)
+{
+    xm_model_add_window(handle, window_id);
+}
+
+void HaskellModel::remove_window(std::uint64_t window_id)
+{
+    xm_model_remove_window(handle, window_id);
+}
+
+void HaskellModel::focus_window(std::uint64_t window_id)
+{
+    xm_model_focus_window(handle, window_id);
+}
+
+void HaskellModel::toggle_layout()
+{
+    xm_model_toggle_layout(handle);
+}
+
+auto HaskellModel::layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>
+{
+    auto effective_capacity = std::max<std::size_t>(capacity, 1);
+    std::vector<xm_placement> placements(effective_capacity);
+
+    auto required = xm_model_layout(
+        handle,
+        output.top_left.x.as_int(),
+        output.top_left.y.as_int(),
+        static_cast<std::uint32_t>(output.size.width.as_int()),
+        static_cast<std::uint32_t>(output.size.height.as_int()),
+        placements.data(),
+        placements.size());
+
+    if (required > placements.size())
+    {
+        placements.resize(required);
+        required = xm_model_layout(
+            handle,
+            output.top_left.x.as_int(),
+            output.top_left.y.as_int(),
+            static_cast<std::uint32_t>(output.size.width.as_int()),
+            static_cast<std::uint32_t>(output.size.height.as_int()),
+            placements.data(),
+            placements.size());
+    }
+
+    placements.resize(required);
+    return placements;
+}

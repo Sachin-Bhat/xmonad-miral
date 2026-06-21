@@ -131,9 +131,24 @@ set_target_properties(model-bridge-smoke PROPERTIES
 
 add_executable(xmonad-miral
   src/cpp/main.cpp
+  src/cpp/HaskellRuntime.cpp
+  src/cpp/HaskellModel.cpp
+  src/cpp/XMonadMiralPolicy.cpp
+)
+
+target_include_directories(xmonad-miral
+  PRIVATE
+    include
+    "${GHC_HSFFI_INCLUDE_DIR}"
 )
 
 target_link_libraries(xmonad-miral
   PRIVATE
     PkgConfig::MIRAL
+    xmonad_miral_model
+    "${GHC_RTS_LIBRARY}"
+)
+
+set_target_properties(xmonad-miral PROPERTIES
+  BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
 )

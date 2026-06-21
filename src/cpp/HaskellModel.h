@@ -1,0 +1,32 @@
+#ifndef XMONAD_MIRAL_HASKELL_MODEL_H
+#define XMONAD_MIRAL_HASKELL_MODEL_H
+
+#include "xmonad_miral_model.h"
+
+#include <mir/geometry/rectangles.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+class HaskellModel
+{
+public:
+    HaskellModel();
+    ~HaskellModel();
+
+    HaskellModel(HaskellModel const&) = delete;
+    auto operator=(HaskellModel const&) -> HaskellModel& = delete;
+
+    void add_window(std::uint64_t window_id);
+    void remove_window(std::uint64_t window_id);
+    void focus_window(std::uint64_t window_id);
+    void toggle_layout();
+
+    auto layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>;
+
+private:
+    xm_model_handle handle;
+};
+
+#endif
