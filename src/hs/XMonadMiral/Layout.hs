@@ -12,6 +12,7 @@ module XMonadMiral.Layout
 
 data Layout
   = Tall
+      -- tallDelta is reserved for xmonad-style resize support; placement currently uses only tallMasterCount and tallRatio.
       { tallMasterCount :: !Int
       , tallDelta :: !Rational
       , tallRatio :: !Rational

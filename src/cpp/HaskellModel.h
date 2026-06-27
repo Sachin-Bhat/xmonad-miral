@@ -21,7 +21,7 @@ public:
     void add_window(std::uint64_t window_id);
     void remove_window(std::uint64_t window_id);
     void focus_window(std::uint64_t window_id);
-    void toggle_layout();
+    void next_layout();
 
     auto layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>;
 

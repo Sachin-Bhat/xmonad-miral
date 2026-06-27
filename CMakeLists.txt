@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.25)
 
 project(xmonad_miral VERSION 0.1.0 LANGUAGES C CXX)
 
+enable_testing()
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -76,6 +78,8 @@ add_custom_command(
 add_custom_target(model_test ALL
   DEPENDS "${XM_MODEL_TEST_EXE}"
 )
+
+add_test(NAME model-test COMMAND "${XM_MODEL_TEST_EXE}")
 
 add_custom_command(
   OUTPUT "${XM_MODEL_SHARED_LIBRARY}"

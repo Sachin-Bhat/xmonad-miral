@@ -71,9 +71,9 @@ xm_model_focus_window :: Ptr () -> Word64 -> IO ()
 xm_model_focus_window raw windowId =
   withModel raw (\ref -> modifyIORef' ref (focusWindow windowId))
 
-xm_model_toggle_layout :: Ptr () -> IO ()
-xm_model_toggle_layout raw =
-  withModel raw (\ref -> modifyIORef' ref toggleLayout)
+xm_model_next_layout :: Ptr () -> IO ()
+xm_model_next_layout raw =
+  withModel raw (\ref -> modifyIORef' ref nextLayout)
 
 xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize
 xm_model_layout raw (CInt x) (CInt y) (CUInt width) (CUInt height) outPlacements (CSize capacity) = do
@@ -107,5 +107,5 @@ foreign export ccall xm_model_destroy :: Ptr () -> IO ()
 foreign export ccall xm_model_add_window :: Ptr () -> Word64 -> IO ()
 foreign export ccall xm_model_remove_window :: Ptr () -> Word64 -> IO ()
 foreign export ccall xm_model_focus_window :: Ptr () -> Word64 -> IO ()
-foreign export ccall xm_model_toggle_layout :: Ptr () -> IO ()
+foreign export ccall xm_model_next_layout :: Ptr () -> IO ()
 foreign export ccall xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize

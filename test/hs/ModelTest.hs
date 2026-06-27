@@ -43,8 +43,8 @@ main = do
   assertEqual "removing focused window focuses the last remaining window" (Just 2) (modelFocused afterRemove)
   assertEqual "removed window leaves model order" [1, 2] (modelWindows afterRemove)
 
-  let full = toggleLayout three
-  assertEqual "toggle switches to full layout" Full (modelLayout full)
+  let full = nextLayout three
+  assertEqual "nextLayout switches to full layout" Full (modelLayout full)
   assertEqual
     "full layout gives every known window the output rectangle"
     [ Placement 1 (Rect 10 20 300 200)
@@ -83,16 +83,43 @@ main = do
     ]
     (placementsFor 0 0 1000 800 multiMasterModel)
 
+  let clampedMasterCountModel = setLayoutHook (only (Tall 0 (3 / 100) (1 / 2))) three
+  assertEqual
+    "tall clamps non-positive master count to one master window"
+    [ Placement 1 (Rect 0 0 500 800)
+    , Placement 2 (Rect 500 0 500 400)
+    , Placement 3 (Rect 500 400 500 400)
+    ]
+    (placementsFor 0 0 1000 800 clampedMasterCountModel)
+
+  let clampedLowRatioModel = setLayoutHook (only (Tall 1 (3 / 100) (-1 / 10))) three
+  assertEqual
+    "tall clamps negative ratio to zero-width master area"
+    [ Placement 1 (Rect 0 0 0 800)
+    , Placement 2 (Rect 0 0 1000 400)
+    , Placement 3 (Rect 0 400 1000 400)
+    ]
+    (placementsFor 0 0 1000 800 clampedLowRatioModel)
+
+  let clampedHighRatioModel = setLayoutHook (only (Tall 1 (3 / 100) (11 / 10))) three
+  assertEqual
+    "tall clamps ratio above one to zero-width stack area"
+    [ Placement 1 (Rect 0 0 1000 800)
+    , Placement 2 (Rect 1000 0 0 400)
+    , Placement 3 (Rect 1000 400 0 400)
+    ]
+    (placementsFor 0 0 1000 800 clampedHighRatioModel)
+
   let threeLayoutModel =
         setLayoutHook
           (Tall 2 (3 / 100) (1 / 2) ||| Full ||| Tall 1 (3 / 100) (3 / 5))
           four
   assertEqual "three-layout hook starts on first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout threeLayoutModel)
-  let afterFirstToggle = toggleLayout threeLayoutModel
-  assertEqual "three-layout hook advances to full" Full (modelLayout afterFirstToggle)
-  let afterSecondToggle = toggleLayout afterFirstToggle
-  assertEqual "three-layout hook advances to third layout" (Tall 1 (3 / 100) (3 / 5)) (modelLayout afterSecondToggle)
-  let afterThirdToggle = toggleLayout afterSecondToggle
-  assertEqual "three-layout hook wraps to first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout afterThirdToggle)
+  let afterFirstAdvance = nextLayout threeLayoutModel
+  assertEqual "three-layout hook advances to full" Full (modelLayout afterFirstAdvance)
+  let afterSecondAdvance = nextLayout afterFirstAdvance
+  assertEqual "three-layout hook advances to third layout" (Tall 1 (3 / 100) (3 / 5)) (modelLayout afterSecondAdvance)
+  let afterThirdAdvance = nextLayout afterSecondAdvance
+  assertEqual "three-layout hook wraps to first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout afterThirdAdvance)
 
   putStrLn "ModelTest: PASS"

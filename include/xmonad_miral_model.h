@@ -25,7 +25,7 @@ void xm_model_destroy(xm_model_handle model);
 void xm_model_add_window(xm_model_handle model, uint64_t window_id);
 void xm_model_remove_window(xm_model_handle model, uint64_t window_id);
 void xm_model_focus_window(xm_model_handle model, uint64_t window_id);
-void xm_model_toggle_layout(xm_model_handle model);
+void xm_model_next_layout(xm_model_handle model);
 
 /* Returns the total placements required; writes only as many as capacity. */
 size_t xm_model_layout(

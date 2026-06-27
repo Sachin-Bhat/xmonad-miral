@@ -30,9 +30,9 @@ void HaskellModel::focus_window(std::uint64_t window_id)
     xm_model_focus_window(handle, window_id);
 }
 
-void HaskellModel::toggle_layout()
+void HaskellModel::next_layout()
 {
-    xm_model_toggle_layout(handle);
+    xm_model_next_layout(handle);
 }
 
 auto HaskellModel::layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>

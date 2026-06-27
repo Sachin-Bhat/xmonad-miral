@@ -11,7 +11,7 @@ module XMonadMiral.Model
   , addWindow
   , removeWindow
   , focusWindow
-  , toggleLayout
+  , nextLayout
   , placementsFor
   ) where
 
@@ -81,8 +81,8 @@ focusWindow windowId model
   | windowId `elem` modelWindows model = model { modelFocused = Just windowId }
   | otherwise = model
 
-toggleLayout :: Model -> Model
-toggleLayout model =
+nextLayout :: Model -> Model
+nextLayout model =
   model
     { modelLayoutIndex =
         nextLayoutIndex (modelLayoutIndex model) (modelLayoutHook model)
