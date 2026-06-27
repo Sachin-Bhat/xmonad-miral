@@ -2,7 +2,6 @@ module XMonadMiral.Model
   ( WindowId
   , Rect(..)
   , Placement(..)
-  , Layout(..)
   , Model
   , emptyModel
   , modelWindows
@@ -45,7 +44,7 @@ emptyModel :: Model
 emptyModel = Model
   { modelWindows = []
   , modelFocused = Nothing
-  , modelLayoutHook = Tall 1 (3 / 100) (1 / 2) ||| Full
+  , modelLayoutHook = defaultLayoutHook
   , modelLayoutIndex = 0
   }
 
@@ -119,7 +118,7 @@ fullPlacements x y width height =
 rationalWidth :: Rational -> Word32 -> Word32
 rationalWidth ratio width =
   let boundedRatio = max 0 (min 1 ratio)
-  in floor (fromIntegral width * fromRational boundedRatio :: Double)
+  in floor (fromIntegral width * boundedRatio)
 
 verticalStack :: Int32 -> Int32 -> Word32 -> Word32 -> Int -> [Rect]
 verticalStack _ _ _ _ count | count <= 0 = []

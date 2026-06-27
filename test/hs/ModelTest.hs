@@ -10,6 +10,10 @@ assertEqual label expected actual
 
 main :: IO ()
 main = do
+  assertEqual "default hook starts with documented master count" 1 (tallMasterCount (activeLayout 0 defaultLayoutHook))
+  assertEqual "default hook starts with documented delta" (3 / 100) (tallDelta (activeLayout 0 defaultLayoutHook))
+  assertEqual "default hook starts with documented ratio" (1 / 2) (tallRatio (activeLayout 0 defaultLayoutHook))
+
   let one = addWindow 1 emptyModel
   assertEqual "single window is focused" (Just 1) (modelFocused one)
   assertEqual
@@ -57,5 +61,28 @@ main = do
     , Placement 3 (Rect 600 400 400 400)
     ]
     (placementsFor 0 0 1000 800 customLayoutModel)
+
+  let four = addWindow 4 three
+  let multiMasterModel = setLayoutHook (Tall 2 (3 / 100) (1 / 2) ||| Full) four
+  assertEqual
+    "tall with two masters stacks master area vertically"
+    [ Placement 1 (Rect 0 0 500 400)
+    , Placement 2 (Rect 0 400 500 400)
+    , Placement 3 (Rect 500 0 500 400)
+    , Placement 4 (Rect 500 400 500 400)
+    ]
+    (placementsFor 0 0 1000 800 multiMasterModel)
+
+  let threeLayoutModel =
+        setLayoutHook
+          (Tall 2 (3 / 100) (1 / 2) ||| Full ||| Tall 1 (3 / 100) (3 / 5))
+          four
+  assertEqual "three-layout hook starts on first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout threeLayoutModel)
+  let afterFirstToggle = toggleLayout threeLayoutModel
+  assertEqual "three-layout hook advances to full" Full (modelLayout afterFirstToggle)
+  let afterSecondToggle = toggleLayout afterFirstToggle
+  assertEqual "three-layout hook advances to third layout" (Tall 1 (3 / 100) (3 / 5)) (modelLayout afterSecondToggle)
+  let afterThirdToggle = toggleLayout afterSecondToggle
+  assertEqual "three-layout hook wraps to first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout afterThirdToggle)
 
   putStrLn "ModelTest: PASS"

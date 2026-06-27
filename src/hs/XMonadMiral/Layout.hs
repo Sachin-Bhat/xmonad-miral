@@ -4,11 +4,16 @@ module XMonadMiral.Layout
   , layoutChoices
   , activeLayout
   , nextLayoutIndex
+  , defaultLayoutHook
   , (|||)
   ) where
 
 data Layout
-  = Tall !Int !Rational !Rational
+  = Tall
+      { tallMasterCount :: !Int
+      , tallDelta :: !Rational
+      , tallRatio :: !Rational
+      }
   | Full
   deriving (Eq, Show)
 
