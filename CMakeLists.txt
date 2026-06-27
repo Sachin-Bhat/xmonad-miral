@@ -55,6 +55,7 @@ get_filename_component(GHC_HSFFI_INCLUDE_DIR "${GHC_HSFFI_HEADER}" DIRECTORY)
 set(XM_HS_OBJECT_DIR "${CMAKE_BINARY_DIR}/hs-ffi")
 set(XM_MODEL_SHARED_LIBRARY "${CMAKE_BINARY_DIR}/libxmonad_miral_model.so")
 set(XM_MODEL_TEST_EXE "${CMAKE_BINARY_DIR}/model-test")
+set(XM_CONFIG_TEST_EXE "${CMAKE_BINARY_DIR}/config-test")
 
 add_custom_command(
   OUTPUT "${XM_MODEL_TEST_EXE}"
@@ -80,6 +81,32 @@ add_custom_target(model_test ALL
 )
 
 add_test(NAME model-test COMMAND "${XM_MODEL_TEST_EXE}")
+
+add_custom_command(
+  OUTPUT "${XM_CONFIG_TEST_EXE}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/hs-config-tests"
+  COMMAND
+    "${GHC_EXECUTABLE}"
+    -dynamic
+    "-i${CMAKE_SOURCE_DIR}/src/hs"
+    "${CMAKE_SOURCE_DIR}/test/hs/ConfigTest.hs"
+    -outputdir "${CMAKE_BINARY_DIR}/hs-config-tests"
+    -odir "${CMAKE_BINARY_DIR}/hs-config-tests"
+    -hidir "${CMAKE_BINARY_DIR}/hs-config-tests"
+    -o "${XM_CONFIG_TEST_EXE}"
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral.hs"
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Config.hs"
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
+    "${CMAKE_SOURCE_DIR}/test/hs/ConfigTest.hs"
+  VERBATIM
+)
+
+add_custom_target(config_test ALL
+  DEPENDS "${XM_CONFIG_TEST_EXE}"
+)
+
+add_test(NAME config-test COMMAND "${XM_CONFIG_TEST_EXE}")
 
 add_custom_command(
   OUTPUT "${XM_MODEL_SHARED_LIBRARY}"
