@@ -8,6 +8,7 @@ module XMonadMiral.Model
   , modelWindows
   , modelFocused
   , modelLayout
+  , setLayoutHook
   , addWindow
   , removeWindow
   , focusWindow
@@ -17,6 +18,7 @@ module XMonadMiral.Model
 
 import Data.Int (Int32)
 import Data.Word (Word32, Word64)
+import XMonadMiral.Layout
 
 type WindowId = Word64
 
@@ -32,21 +34,28 @@ data Placement = Placement
   , placementRect :: !Rect
   } deriving (Eq, Show)
 
-data Layout = Tall | Full
-  deriving (Eq, Show)
-
 data Model = Model
   { modelWindows :: ![WindowId]
   , modelFocused :: !(Maybe WindowId)
-  , modelLayout :: !Layout
+  , modelLayoutHook :: !LayoutHook
+  , modelLayoutIndex :: !Int
   } deriving (Eq, Show)
 
 emptyModel :: Model
 emptyModel = Model
   { modelWindows = []
   , modelFocused = Nothing
-  , modelLayout = Tall
+  , modelLayoutHook = Tall 1 (3 / 100) (1 / 2) ||| Full
+  , modelLayoutIndex = 0
   }
+
+modelLayout :: Model -> Layout
+modelLayout model =
+  activeLayout (modelLayoutIndex model) (modelLayoutHook model)
+
+setLayoutHook :: LayoutHook -> Model -> Model
+setLayoutHook layoutHook model =
+  model { modelLayoutHook = layoutHook, modelLayoutIndex = 0 }
 
 addWindow :: WindowId -> Model -> Model
 addWindow windowId model
@@ -76,33 +85,41 @@ focusWindow windowId model
 toggleLayout :: Model -> Model
 toggleLayout model =
   model
-    { modelLayout =
-        case modelLayout model of
-          Tall -> Full
-          Full -> Tall
+    { modelLayoutIndex =
+        nextLayoutIndex (modelLayoutIndex model) (modelLayoutHook model)
     }
 
 placementsFor :: Int32 -> Int32 -> Word32 -> Word32 -> Model -> [Placement]
 placementsFor x y width height model =
   case modelLayout model of
-    Tall -> tallPlacements x y width height (modelWindows model)
+    Tall masterCount _ ratio ->
+      tallPlacements masterCount ratio x y width height (modelWindows model)
     Full -> fullPlacements x y width height (modelWindows model)
 
-tallPlacements :: Int32 -> Int32 -> Word32 -> Word32 -> [WindowId] -> [Placement]
-tallPlacements _ _ _ _ [] = []
-tallPlacements x y width height [windowId] =
-  [Placement windowId (Rect x y width height)]
-tallPlacements x y width height (masterWindow:stackWindows) =
-  let masterWidth = (width * 3) `div` 5
-      stackWidth = width - masterWidth
-      masterRect = Rect x y masterWidth height
-      stackX = x + fromIntegral masterWidth
-      stackRects = verticalStack stackX y stackWidth height (length stackWindows)
-  in Placement masterWindow masterRect : zipWith Placement stackWindows stackRects
+tallPlacements :: Int -> Rational -> Int32 -> Int32 -> Word32 -> Word32 -> [WindowId] -> [Placement]
+tallPlacements _ _ _ _ _ _ [] = []
+tallPlacements masterCount ratio x y width height windows =
+  let clampedMasterCount = max 1 masterCount
+      (masterWindows, stackWindows) = splitAt clampedMasterCount windows
+  in case stackWindows of
+      [] ->
+        zipWith Placement masterWindows (verticalStack x y width height (length masterWindows))
+      _ ->
+        let masterWidth = rationalWidth ratio width
+            stackWidth = width - masterWidth
+            stackX = x + fromIntegral masterWidth
+            masterRects = verticalStack x y masterWidth height (length masterWindows)
+            stackRects = verticalStack stackX y stackWidth height (length stackWindows)
+        in zipWith Placement masterWindows masterRects ++ zipWith Placement stackWindows stackRects
 
 fullPlacements :: Int32 -> Int32 -> Word32 -> Word32 -> [WindowId] -> [Placement]
 fullPlacements x y width height =
   map (\windowId -> Placement windowId (Rect x y width height))
+
+rationalWidth :: Rational -> Word32 -> Word32
+rationalWidth ratio width =
+  let boundedRatio = max 0 (min 1 ratio)
+  in floor (fromIntegral width * fromRational boundedRatio :: Double)
 
 verticalStack :: Int32 -> Int32 -> Word32 -> Word32 -> Int -> [Rect]
 verticalStack _ _ _ _ count | count <= 0 = []

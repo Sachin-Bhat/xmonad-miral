@@ -1,5 +1,6 @@
 module Main where
 
+import XMonadMiral.Layout
 import XMonadMiral.Model
 
 assertEqual :: (Eq a, Show a) => String -> a -> a -> IO ()
@@ -20,17 +21,17 @@ main = do
   assertEqual "new window receives focus" (Just 2) (modelFocused two)
   assertEqual
     "two windows use master plus stack"
-    [ Placement 1 (Rect 0 0 600 800)
-    , Placement 2 (Rect 600 0 400 800)
+    [ Placement 1 (Rect 0 0 500 800)
+    , Placement 2 (Rect 500 0 500 800)
     ]
     (placementsFor 0 0 1000 800 two)
 
   let three = addWindow 3 two
   assertEqual
     "three windows split the stack vertically"
-    [ Placement 1 (Rect 0 0 600 801)
-    , Placement 2 (Rect 600 0 400 401)
-    , Placement 3 (Rect 600 401 400 400)
+    [ Placement 1 (Rect 0 0 500 801)
+    , Placement 2 (Rect 500 0 500 401)
+    , Placement 3 (Rect 500 401 500 400)
     ]
     (placementsFor 0 0 1000 801 three)
 
@@ -47,5 +48,14 @@ main = do
     , Placement 3 (Rect 10 20 300 200)
     ]
     (placementsFor 10 20 300 200 full)
+
+  let customLayoutModel = setLayoutHook (Tall 1 (3 / 100) (3 / 5) ||| Full) three
+  assertEqual
+    "configured tall ratio controls master width"
+    [ Placement 1 (Rect 0 0 600 800)
+    , Placement 2 (Rect 600 0 400 400)
+    , Placement 3 (Rect 600 400 400 400)
+    ]
+    (placementsFor 0 0 1000 800 customLayoutModel)
 
   putStrLn "ModelTest: PASS"

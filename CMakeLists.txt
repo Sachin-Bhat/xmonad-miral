@@ -67,6 +67,7 @@ add_custom_command(
     -hidir "${CMAKE_BINARY_DIR}/hs-tests"
     -o "${XM_MODEL_TEST_EXE}"
   DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
     "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
     "${CMAKE_SOURCE_DIR}/test/hs/ModelTest.hs"
   VERBATIM
@@ -94,6 +95,7 @@ add_custom_command(
     "-optl-Wl,-rpath,${GHC_RTS_LIBRARY_DIR}"
     -o "${XM_MODEL_SHARED_LIBRARY}"
   DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
     "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
     "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
   VERBATIM
