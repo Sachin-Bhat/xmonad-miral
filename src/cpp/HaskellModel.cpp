@@ -3,15 +3,22 @@
 #include <algorithm>
 #include <stdexcept>
 
-HaskellModel::HaskellModel() : handle{xm_model_create()}
+HaskellModel::HaskellModel()
+    : HaskellModel{xm_model_create(), HandleOwnership::Owned}
+{
+}
+
+HaskellModel::HaskellModel(xm_model_handle existing_handle, HandleOwnership ownership)
+    : handle{existing_handle},
+      ownership{ownership}
 {
     if (handle == nullptr)
-        throw std::runtime_error{"xm_model_create returned null"};
+        throw std::runtime_error{"HaskellModel received a null model handle"};
 }
 
 HaskellModel::~HaskellModel()
 {
-    if (handle != nullptr)
+    if (ownership == HandleOwnership::Owned && handle != nullptr)
         xm_model_destroy(handle);
 }
 

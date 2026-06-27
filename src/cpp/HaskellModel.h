@@ -12,7 +12,14 @@
 class HaskellModel
 {
 public:
+    enum class HandleOwnership
+    {
+        Owned,
+        Borrowed
+    };
+
     HaskellModel();
+    explicit HaskellModel(xm_model_handle existing_handle, HandleOwnership ownership);
     ~HaskellModel();
 
     HaskellModel(HaskellModel const&) = delete;
@@ -27,6 +34,7 @@ public:
 
 private:
     xm_model_handle handle;
+    HandleOwnership ownership;
 };
 
 #endif
