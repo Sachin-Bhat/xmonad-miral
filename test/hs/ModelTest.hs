@@ -62,8 +62,18 @@ main = do
     ]
     (placementsFor 0 0 1000 800 customLayoutModel)
 
+  let singleFullModel = setLayoutHook Full three
+  assertEqual "single layout hook accepts bare full layout" Full (modelLayout singleFullModel)
+  assertEqual
+    "single full layout gives every known window the output rectangle"
+    [ Placement 1 (Rect 30 40 700 500)
+    , Placement 2 (Rect 30 40 700 500)
+    , Placement 3 (Rect 30 40 700 500)
+    ]
+    (placementsFor 30 40 700 500 singleFullModel)
+
   let four = addWindow 4 three
-  let multiMasterModel = setLayoutHook (Tall 2 (3 / 100) (1 / 2) ||| Full) four
+  let multiMasterModel = setLayoutHook (only (Tall 2 (3 / 100) (1 / 2))) four
   assertEqual
     "tall with two masters stacks master area vertically"
     [ Placement 1 (Rect 0 0 500 400)

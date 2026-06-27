@@ -1,6 +1,8 @@
 module XMonadMiral.Layout
   ( Layout(..)
   , LayoutHook
+  , ToLayoutHook(..)
+  , only
   , layoutChoices
   , activeLayout
   , nextLayoutIndex
@@ -29,6 +31,9 @@ instance ToLayoutHook Layout where
 
 instance ToLayoutHook LayoutHook where
   toLayoutHook = id
+
+only :: Layout -> LayoutHook
+only = toLayoutHook
 
 (|||) :: (ToLayoutHook left, ToLayoutHook right) => left -> right -> LayoutHook
 left ||| right =

@@ -52,9 +52,9 @@ modelLayout :: Model -> Layout
 modelLayout model =
   activeLayout (modelLayoutIndex model) (modelLayoutHook model)
 
-setLayoutHook :: LayoutHook -> Model -> Model
-setLayoutHook layoutHook model =
-  model { modelLayoutHook = layoutHook, modelLayoutIndex = 0 }
+setLayoutHook :: ToLayoutHook layout => layout -> Model -> Model
+setLayoutHook layout model =
+  model { modelLayoutHook = toLayoutHook layout, modelLayoutIndex = 0 }
 
 addWindow :: WindowId -> Model -> Model
 addWindow windowId model
