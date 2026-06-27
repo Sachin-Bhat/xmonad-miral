@@ -11,6 +11,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(FindPkgConfig)
 pkg_check_modules(MIRAL IMPORTED_TARGET miral)
 
+set(XM_MIRAL_GHC_LINK_OPTIONS)
+if(MIRAL_FOUND)
+  foreach(flag IN LISTS MIRAL_LDFLAGS)
+    list(APPEND XM_MIRAL_GHC_LINK_OPTIONS "-optl${flag}")
+  endforeach()
+endif()
+
 find_program(GHC_EXECUTABLE ghc REQUIRED)
 
 execute_process(
@@ -194,6 +201,42 @@ if(MIRAL_FOUND)
 
   set_target_properties(xmonad-miral PROPERTIES
     BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
+  )
+
+  set(XM_EXAMPLE_CONFIG_EXE "${CMAKE_BINARY_DIR}/example-xmonad-miral")
+
+  add_custom_command(
+    OUTPUT "${XM_EXAMPLE_CONFIG_EXE}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/hs-example-config"
+    COMMAND
+      "${GHC_EXECUTABLE}"
+      -dynamic
+      -threaded
+      "-i${CMAKE_SOURCE_DIR}/src/hs"
+      "${CMAKE_SOURCE_DIR}/examples/xmonad.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+      -outputdir "${CMAKE_BINARY_DIR}/hs-example-config"
+      -odir "${CMAKE_BINARY_DIR}/hs-example-config"
+      -hidir "${CMAKE_BINARY_DIR}/hs-example-config"
+      "-optl$<TARGET_FILE:xmonad_miral_host>"
+      "-optl-lstdc++"
+      ${XM_MIRAL_GHC_LINK_OPTIONS}
+      "-optl-Wl,-rpath,${GHC_RTS_LIBRARY_DIR}"
+      -o "${XM_EXAMPLE_CONFIG_EXE}"
+    DEPENDS
+      xmonad_miral_host
+      "${CMAKE_SOURCE_DIR}/examples/xmonad.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Config.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
+      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+    VERBATIM
+  )
+
+  add_custom_target(example_config ALL
+    DEPENDS "${XM_EXAMPLE_CONFIG_EXE}"
   )
 else()
   message(STATUS "MirAL not found; skipping xmonad-miral executable")
