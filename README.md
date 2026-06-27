@@ -14,11 +14,9 @@ The build uses `pkg-config` to discover MirAL:
 pkg-config --modversion miral
 ```
 
-Contributor installs in `/usr` normally work without environment variables because distro packages place `miral.pc` under `/usr/lib/pkgconfig`.
+Distro/default `/usr` installs normally work without environment variables because `miral.pc` is already in the default `pkg-config` search path.
 
-CMake source installs that use the default prefix normally install under `/usr/local`; those work when `/usr/local/lib/pkgconfig` is part of `pkg-config`'s search path. On many systems that is already true.
-
-For a custom source install under `$HOME/.local`, this shell needs:
+For a custom MirAL source install under `$HOME/.local`, use:
 
 ```sh
 . ./scripts/dev-env.sh
@@ -32,62 +30,63 @@ That helper prepends:
 
 The project does not hard-code any user-specific home directory.
 
-## Build
+## Example Config
+
+When MirAL is found, `examples/xmonad.hs` builds to `build/example-xmonad-miral` through the `example_config` target.
+
+```haskell
+import XMonadMiral
+
+main :: IO ()
+main =
+  xmonadMiral $ def
+    { terminal = "wezterm"
+    , modMask = mod4Mask
+    , layoutHook = Tall 1 (3 / 100) (1 / 2) ||| Full
+    , manageHook = composeAll
+        [ appId =? "firefox" --> doShift "2"
+        , title =? "Picture-in-Picture" --> doFloat
+        ]
+    }
+```
+
+## Build And Verify
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build --parallel 8
+cmake --build build --target example_config --parallel 8
+ctest --test-dir build --output-on-failure
+./build/xmonad-miral --help
+./build/example-xmonad-miral --help
 ```
 
-## Smoke Test
+## No-MirAL Test Path
 
 ```sh
-./build/xmonad-miral --help
+mkdir -p build/no-miral-pkgconfig
+PKG_CONFIG_LIBDIR="$(pwd)/build/no-miral-pkgconfig" PKG_CONFIG_PATH= \
+  cmake -S . -B build-no-miral -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build-no-miral --target model_test config_test host_test --parallel 8
+ctest --test-dir build-no-miral --output-on-failure
 ```
 
-## Nested Run
+## Nested X11 Smoke
 
 From an X11 session:
 
 ```sh
-WAYLAND_DISPLAY=wayland-99 ./build/xmonad-miral --platform-display-libs mir:x11
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export WAYLAND_DISPLAY=xmonad-miral-test
+./build/example-xmonad-miral --platform-display-libs mir:x11 --x11-output 640x480
 ```
 
 Then run Wayland clients with:
 
 ```sh
-WAYLAND_DISPLAY=wayland-99 <client>
-```
-
-## Verified Local Commands
-
-With Mir installed to `$HOME/.local`:
-
-```sh
-. ./scripts/dev-env.sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build --parallel 8
-./build/model-test
-./build/model-bridge-smoke
-./build/xmonad-miral --help
-```
-
-Nested X11 smoke test:
-
-```sh
-. ./scripts/dev-env.sh
-mkdir -p build/runtime
-export XDG_RUNTIME_DIR="$(pwd)/build/runtime"
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export WAYLAND_DISPLAY=xmonad-miral-test
-./build/xmonad-miral --platform-display-libs mir:x11 --x11-output 640x480
-```
-
-Then connect a Wayland client in another shell:
-
-```sh
-. ./scripts/dev-env.sh
-export XDG_RUNTIME_DIR="$(pwd)/build/runtime"
-WAYLAND_DISPLAY=xmonad-miral-test mir_demo_client_wayland
+<client>
 ```
 
 ## License
