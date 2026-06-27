@@ -11,12 +11,9 @@ module XMonadMiral.Layout
   ) where
 
 data Layout
-  = Tall
-      -- tallDelta is reserved for xmonad-style resize support; placement currently uses only tallMasterCount and tallRatio.
-      { tallMasterCount :: !Int
-      , tallDelta :: !Rational
-      , tallRatio :: !Rational
-      }
+  = Tall !Int !Rational !Rational
+      -- The second field mirrors xmonad's delta and is reserved for resize support;
+      -- placement currently uses the master count and ratio.
   | Full
   deriving (Eq, Show)
 
@@ -35,6 +32,8 @@ instance ToLayoutHook LayoutHook where
 
 only :: Layout -> LayoutHook
 only = toLayoutHook
+
+infixr 5 |||
 
 (|||) :: (ToLayoutHook left, ToLayoutHook right) => left -> right -> LayoutHook
 left ||| right =

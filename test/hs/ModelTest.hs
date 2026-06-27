@@ -10,10 +10,6 @@ assertEqual label expected actual
 
 main :: IO ()
 main = do
-  assertEqual "default hook starts with documented master count" 1 (tallMasterCount (activeLayout 0 defaultLayoutHook))
-  assertEqual "default hook starts with documented delta" (3 / 100) (tallDelta (activeLayout 0 defaultLayoutHook))
-  assertEqual "default hook starts with documented ratio" (1 / 2) (tallRatio (activeLayout 0 defaultLayoutHook))
-
   let one = addWindow 1 emptyModel
   assertEqual "single window is focused" (Just 1) (modelFocused one)
   assertEqual

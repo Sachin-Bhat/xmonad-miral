@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FindPkgConfig)
-pkg_check_modules(MIRAL REQUIRED IMPORTED_TARGET miral)
+pkg_check_modules(MIRAL IMPORTED_TARGET miral)
 
 find_program(GHC_EXECUTABLE ghc REQUIRED)
 
@@ -135,26 +135,30 @@ set_target_properties(model-bridge-smoke PROPERTIES
   BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
 )
 
-add_executable(xmonad-miral
-  src/cpp/main.cpp
-  src/cpp/HaskellRuntime.cpp
-  src/cpp/HaskellModel.cpp
-  src/cpp/XMonadMiralPolicy.cpp
-)
+if(MIRAL_FOUND)
+  add_executable(xmonad-miral
+    src/cpp/main.cpp
+    src/cpp/HaskellRuntime.cpp
+    src/cpp/HaskellModel.cpp
+    src/cpp/XMonadMiralPolicy.cpp
+  )
 
-target_include_directories(xmonad-miral
-  PRIVATE
-    include
-    "${GHC_HSFFI_INCLUDE_DIR}"
-)
+  target_include_directories(xmonad-miral
+    PRIVATE
+      include
+      "${GHC_HSFFI_INCLUDE_DIR}"
+  )
 
-target_link_libraries(xmonad-miral
-  PRIVATE
-    PkgConfig::MIRAL
-    xmonad_miral_model
-    "${GHC_RTS_LIBRARY}"
-)
+  target_link_libraries(xmonad-miral
+    PRIVATE
+      PkgConfig::MIRAL
+      xmonad_miral_model
+      "${GHC_RTS_LIBRARY}"
+  )
 
-set_target_properties(xmonad-miral PROPERTIES
-  BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
-)
+  set_target_properties(xmonad-miral PROPERTIES
+    BUILD_RPATH "${CMAKE_BINARY_DIR};${GHC_RTS_LIBRARY_DIR}"
+  )
+else()
+  message(STATUS "MirAL not found; skipping xmonad-miral executable")
+endif()
