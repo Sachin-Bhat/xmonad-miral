@@ -1,6 +1,8 @@
+{-# LANGUAGE FlexibleInstances #-}
+
 module XMonadMiral.Config
   ( XConfig(..)
-  , X(..)
+  , X
   , XAction(..)
   , KeyMask
   , KeySym
@@ -19,6 +21,7 @@ module XMonadMiral.Config
   , kill
   , appId
   , title
+  , runX
   , runManageHook
   , composeAll
   , doShift
@@ -89,6 +92,15 @@ newtype X a = X
   { xActions :: [XAction]
   } deriving (Eq, Show)
 
+runX :: X a -> [XAction]
+runX = xActions
+
+instance Semigroup (X ()) where
+  X left <> X right = X (left ++ right)
+
+instance Monoid (X ()) where
+  mempty = X []
+
 data XAction
   = Spawn String
   | FocusDown
@@ -110,6 +122,7 @@ focusUp = X [FocusUp]
 swapMaster :: X ()
 swapMaster = X [SwapMaster]
 
+-- Config action name stays as `nextLayout`; qualify XMonadMiral.Model when both are imported.
 nextLayout :: X ()
 nextLayout = X [NextLayout]
 
@@ -144,6 +157,7 @@ newtype ManageHook = ManageHook
   }
 
 instance Semigroup ManageHook where
+  -- Matching hooks accumulate actions in composition order, even when they conflict.
   left <> right =
     ManageHook (\window -> runManageHook left window ++ runManageHook right window)
 

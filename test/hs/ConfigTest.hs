@@ -36,6 +36,10 @@ main = do
     "mod-shift-c is kill"
     (Just kill)
     (Map.lookup (mod4Mask .|. shiftMask, xK_c) (keys config config))
+  assertEqual
+    "x actions compose in order"
+    [Spawn "a", Kill]
+    (runX (spawn "a" <> kill))
 
   let firefox = WindowInfo {windowAppId = Just "firefox", windowTitle = Just "Mozilla Firefox"}
   assertEqual "app-id manage hook shifts firefox" [DoShift "2"] (runManageHook (manageHook config) firefox)
@@ -45,6 +49,18 @@ main = do
     "composeAll preserves all matching manage actions"
     [DoShift "2", DoFloat]
     (runManageHook (manageHook config) pip)
+
+  let conflictingHook =
+        composeAll
+          [ appId =? "firefox" --> doShift "2"
+          , appId =? "firefox" --> doShift "3"
+          , appId =? "firefox" --> doIgnore
+          , appId =? "firefox" --> doFocus
+          ]
+  assertEqual
+    "manage hooks preserve matching actions in order"
+    [DoShift "2", DoShift "3", DoIgnore, DoFocus]
+    (runManageHook conflictingHook firefox)
 
   let terminalWindow = WindowInfo {windowAppId = Just "org.wezfurlong.wezterm", windowTitle = Just "wezterm"}
   assertEqual "non-matching manage hook returns no actions" [] (runManageHook (manageHook config) terminalWindow)
