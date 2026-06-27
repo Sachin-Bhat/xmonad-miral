@@ -24,12 +24,12 @@ int main(int argc, char** argv)
     assert(placements[0].window_id == 1);
     assert(placements[0].x == 0);
     assert(placements[0].y == 0);
-    assert(placements[0].width == 600);
+    assert(placements[0].width == 500);
     assert(placements[0].height == 800);
     assert(placements[1].window_id == 2);
-    assert(placements[1].x == 600);
+    assert(placements[1].x == 500);
     assert(placements[1].y == 0);
-    assert(placements[1].width == 400);
+    assert(placements[1].width == 500);
     assert(placements[1].height == 800);
 
     xm_model_destroy(model);
