@@ -63,6 +63,7 @@ set(XM_HS_OBJECT_DIR "${CMAKE_BINARY_DIR}/hs-ffi")
 set(XM_MODEL_SHARED_LIBRARY "${CMAKE_BINARY_DIR}/libxmonad_miral_model.so")
 set(XM_MODEL_TEST_EXE "${CMAKE_BINARY_DIR}/model-test")
 set(XM_CONFIG_TEST_EXE "${CMAKE_BINARY_DIR}/config-test")
+set(XM_HOST_TEST_EXE "${CMAKE_BINARY_DIR}/host-test")
 
 add_custom_command(
   OUTPUT "${XM_MODEL_TEST_EXE}"
@@ -114,6 +115,32 @@ add_custom_target(config_test ALL
 )
 
 add_test(NAME config-test COMMAND "${XM_CONFIG_TEST_EXE}")
+
+add_custom_command(
+  OUTPUT "${XM_HOST_TEST_EXE}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/hs-host-tests"
+  COMMAND
+    "${GHC_EXECUTABLE}"
+    -dynamic
+    "${CMAKE_SOURCE_DIR}/test/hs/HostSourceTest.hs"
+    -outputdir "${CMAKE_BINARY_DIR}/hs-host-tests"
+    -odir "${CMAKE_BINARY_DIR}/hs-host-tests"
+    -hidir "${CMAKE_BINARY_DIR}/hs-host-tests"
+    -o "${XM_HOST_TEST_EXE}"
+  DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+    "${CMAKE_SOURCE_DIR}/test/hs/HostSourceTest.hs"
+  VERBATIM
+)
+
+add_custom_target(host_test ALL
+  DEPENDS "${XM_HOST_TEST_EXE}"
+)
+
+add_test(
+  NAME host-test
+  COMMAND "${XM_HOST_TEST_EXE}" "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+)
 
 add_custom_command(
   OUTPUT "${XM_MODEL_SHARED_LIBRARY}"

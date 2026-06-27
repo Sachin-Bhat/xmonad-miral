@@ -38,5 +38,5 @@ withManyCString (value:values) action =
     withManyCString values $ \cValues ->
       action (cValue : cValues)
 
-foreign import ccall unsafe "xm_host_run"
+foreign import ccall safe "xm_host_run"
   c_xm_host_run :: CInt -> Ptr CString -> Ptr () -> IO CInt
