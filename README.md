@@ -55,8 +55,13 @@ main =
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build --parallel 8
-cmake --build build --target example_config --parallel 8
 ctest --test-dir build --output-on-failure
+```
+
+When MirAL is found, the compositor executable and example config target are available:
+
+```sh
+cmake --build build --target example_config --parallel 8
 ./build/xmonad-miral --help
 ./build/example-xmonad-miral --help
 ```

@@ -143,6 +143,8 @@ add_custom_command(
     -o "${XM_HOST_TEST_EXE}"
   DEPENDS
     "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+    "${CMAKE_SOURCE_DIR}/src/cpp/MiralHost.h"
+    "${CMAKE_SOURCE_DIR}/src/cpp/MiralHost.cpp"
     "${CMAKE_SOURCE_DIR}/test/hs/HostSourceTest.hs"
   VERBATIM
 )
@@ -153,7 +155,11 @@ add_custom_target(host_test ALL
 
 add_test(
   NAME host-test
-  COMMAND "${XM_HOST_TEST_EXE}" "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+  COMMAND
+    "${XM_HOST_TEST_EXE}"
+    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+    "${CMAKE_SOURCE_DIR}/src/cpp/MiralHost.h"
+    "${CMAKE_SOURCE_DIR}/src/cpp/MiralHost.cpp"
 )
 
 add_custom_command(

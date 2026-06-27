@@ -8,6 +8,6 @@
 
 int run_miral_host(int argc, char** argv, std::shared_ptr<HaskellModel> const& model);
 
-extern "C" int xm_host_run(int argc, char** argv, xm_model_handle model_handle);
+extern "C" int xm_host_run(int argc, char** argv, xm_model_handle model_handle) noexcept;
 
 #endif

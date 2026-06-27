@@ -5,6 +5,8 @@
 #include <miral/set_window_management_policy.h>
 
 #include <cstddef>
+#include <cstdio>
+#include <exception>
 #include <memory>
 #include <vector>
 
@@ -22,11 +24,24 @@ int run_miral_host(int argc, char** argv, std::shared_ptr<HaskellModel> const& m
     });
 }
 
-extern "C" int xm_host_run(int argc, char** argv, xm_model_handle model_handle)
+extern "C" int xm_host_run(int argc, char** argv, xm_model_handle model_handle) noexcept
 {
-    auto model = std::make_shared<HaskellModel>(
-        model_handle,
-        HaskellModel::HandleOwnership::Borrowed);
+    try
+    {
+        auto model = std::make_shared<HaskellModel>(
+            model_handle,
+            HaskellModel::HandleOwnership::Borrowed);
 
-    return run_miral_host(argc, argv, model);
+        return run_miral_host(argc, argv, model);
+    }
+    catch (std::exception const& error)
+    {
+        std::fprintf(stderr, "xmonad-miral: MirAL host failed: %s\n", error.what());
+        return 1;
+    }
+    catch (...)
+    {
+        std::fprintf(stderr, "xmonad-miral: MirAL host failed with an unknown exception\n");
+        return 1;
+    }
 }

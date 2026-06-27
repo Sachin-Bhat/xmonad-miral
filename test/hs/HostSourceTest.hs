@@ -7,14 +7,26 @@ import System.Exit (die)
 main :: IO ()
 main = do
   args <- getArgs
-  hostPath <-
+  (haskellHostPath, cxxHostHeaderPath, cxxHostSourcePath) <-
     case args of
-      [path] -> pure path
-      _ -> die "usage: host-test HOST_SOURCE"
-  source <- readFile hostPath
+      [haskellPath, headerPath, sourcePath] -> pure (haskellPath, headerPath, sourcePath)
+      _ -> die "usage: host-test HASKELL_HOST_SOURCE CXX_HOST_HEADER CXX_HOST_SOURCE"
+  haskellHostSource <- readFile haskellHostPath
   assertContains
     "foreign import ccall safe \"xm_host_run\""
-    source
+    haskellHostSource
+
+  cxxHostHeader <- readFile cxxHostHeaderPath
+  assertContains
+    "extern \"C\" int xm_host_run(int argc, char** argv, xm_model_handle model_handle) noexcept;"
+    cxxHostHeader
+
+  cxxHostSource <- readFile cxxHostSourcePath
+  assertContains
+    "extern \"C\" int xm_host_run(int argc, char** argv, xm_model_handle model_handle) noexcept"
+    cxxHostSource
+  assertContains "catch (std::exception const& error)" cxxHostSource
+  assertContains "catch (...)" cxxHostSource
 
 assertContains :: String -> String -> IO ()
 assertContains expected source
