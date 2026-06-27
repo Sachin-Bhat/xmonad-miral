@@ -4,6 +4,7 @@ module XMonadMiral.Model
   , Placement(..)
   , Model
   , emptyModel
+  , modelFromConfig
   , modelWindows
   , modelFocused
   , modelLayout
@@ -17,6 +18,7 @@ module XMonadMiral.Model
 
 import Data.Int (Int32)
 import Data.Word (Word32, Word64)
+import qualified XMonadMiral.Config as Config
 import XMonadMiral.Layout
 
 type WindowId = Word64
@@ -41,10 +43,13 @@ data Model = Model
   } deriving (Eq, Show)
 
 emptyModel :: Model
-emptyModel = Model
+emptyModel = modelFromConfig Config.def
+
+modelFromConfig :: Config.XConfig -> Model
+modelFromConfig config = Model
   { modelWindows = []
   , modelFocused = Nothing
-  , modelLayoutHook = defaultLayoutHook
+  , modelLayoutHook = Config.layoutHook config
   , modelLayoutIndex = 0
   }
 

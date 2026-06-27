@@ -16,10 +16,21 @@ import Foreign.StablePtr
   , newStablePtr
   )
 import Foreign.Storable (Storable(..), peekByteOff, pokeByteOff, pokeElemOff)
+import XMonadMiral.Config (XConfig, def)
 import XMonadMiral.Model
 
 -- C++ owns MirAL objects; Haskell owns only model state behind this StablePtr.
 type ModelRef = IORef Model
+
+newModelHandle :: XConfig -> IO (Ptr ())
+newModelHandle config = do
+  ref <- newIORef (modelFromConfig config)
+  stable <- newStablePtr ref
+  pure (castStablePtrToPtr stable)
+
+destroyModelHandle :: Ptr () -> IO ()
+destroyModelHandle raw =
+  freeStablePtr (castPtrToStablePtr raw :: StablePtr ModelRef)
 
 -- Manual mirror of include/xmonad_miral_model.h:xm_placement.
 data CPlacement = CPlacement
@@ -50,14 +61,12 @@ instance Storable CPlacement where
     pokeByteOff ptr 20 (cPlacementHeight placement)
 
 xm_model_create :: IO (Ptr ())
-xm_model_create = do
-  ref <- newIORef emptyModel
-  stable <- newStablePtr ref
-  pure (castStablePtrToPtr stable)
+xm_model_create =
+  newModelHandle def
 
 xm_model_destroy :: Ptr () -> IO ()
-xm_model_destroy raw =
-  freeStablePtr (castPtrToStablePtr raw :: StablePtr ModelRef)
+xm_model_destroy =
+  destroyModelHandle
 
 xm_model_add_window :: Ptr () -> Word64 -> IO ()
 xm_model_add_window raw windowId =

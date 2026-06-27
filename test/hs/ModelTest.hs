@@ -1,6 +1,7 @@
 module Main where
 
 import XMonadMiral.Layout
+import qualified XMonadMiral.Config as Config
 import XMonadMiral.Model
 
 assertEqual :: (Eq a, Show a) => String -> a -> a -> IO ()
@@ -117,5 +118,14 @@ main = do
   assertEqual "three-layout hook advances to third layout" (Tall 1 (3 / 100) (3 / 5)) (modelLayout afterSecondAdvance)
   let afterThirdAdvance = nextLayout afterSecondAdvance
   assertEqual "three-layout hook wraps to first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout afterThirdAdvance)
+
+  let configuredModel = addWindow 2 (addWindow 1 (modelFromConfig Config.def { Config.layoutHook = Full ||| Tall 1 (3 / 100) (1 / 2) }))
+  assertEqual "modelFromConfig reads initial layout hook" Full (modelLayout configuredModel)
+  assertEqual
+    "configured full layout gives each window the full output"
+    [ Placement 1 (Rect 0 0 700 500)
+    , Placement 2 (Rect 0 0 700 500)
+    ]
+    (placementsFor 0 0 700 500 configuredModel)
 
   putStrLn "ModelTest: PASS"
