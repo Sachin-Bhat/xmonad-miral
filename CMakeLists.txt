@@ -65,6 +65,23 @@ set(XM_MODEL_TEST_EXE "${CMAKE_BINARY_DIR}/model-test")
 set(XM_CONFIG_TEST_EXE "${CMAKE_BINARY_DIR}/config-test")
 set(XM_HOST_TEST_EXE "${CMAKE_BINARY_DIR}/host-test")
 
+set(XM_HS_MODEL_SOURCES
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Config.hs"
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
+)
+
+set(XM_HS_FFI_SOURCES
+  ${XM_HS_MODEL_SOURCES}
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+)
+
+set(XM_HS_PUBLIC_SOURCES
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral.hs"
+  ${XM_HS_FFI_SOURCES}
+  "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
+)
+
 add_custom_command(
   OUTPUT "${XM_MODEL_TEST_EXE}"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/hs-tests"
@@ -78,8 +95,7 @@ add_custom_command(
     -hidir "${CMAKE_BINARY_DIR}/hs-tests"
     -o "${XM_MODEL_TEST_EXE}"
   DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
+    ${XM_HS_MODEL_SOURCES}
     "${CMAKE_SOURCE_DIR}/test/hs/ModelTest.hs"
   VERBATIM
 )
@@ -103,9 +119,7 @@ add_custom_command(
     -hidir "${CMAKE_BINARY_DIR}/hs-config-tests"
     -o "${XM_CONFIG_TEST_EXE}"
   DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral.hs"
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Config.hs"
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
+    ${XM_HS_PUBLIC_SOURCES}
     "${CMAKE_SOURCE_DIR}/test/hs/ConfigTest.hs"
   VERBATIM
 )
@@ -160,9 +174,7 @@ add_custom_command(
     "-optl-Wl,-rpath,${GHC_RTS_LIBRARY_DIR}"
     -o "${XM_MODEL_SHARED_LIBRARY}"
   DEPENDS
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
-    "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+    ${XM_HS_FFI_SOURCES}
   VERBATIM
 )
 
@@ -253,12 +265,7 @@ if(MIRAL_FOUND)
     DEPENDS
       xmonad_miral_host
       "${CMAKE_SOURCE_DIR}/examples/xmonad.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Config.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Host.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Layout.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/Model.hs"
-      "${CMAKE_SOURCE_DIR}/src/hs/XMonadMiral/FFI.hs"
+      ${XM_HS_PUBLIC_SOURCES}
     VERBATIM
   )
 
