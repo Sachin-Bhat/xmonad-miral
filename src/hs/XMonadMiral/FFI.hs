@@ -80,6 +80,24 @@ xm_model_focus_window :: Ptr () -> Word64 -> IO ()
 xm_model_focus_window raw windowId =
   withModel raw (\ref -> modifyIORef' ref (focusWindow windowId))
 
+xm_model_focus_next_window :: Ptr () -> IO ()
+xm_model_focus_next_window raw =
+  withModel raw (\ref -> modifyIORef' ref focusNextWindow)
+
+xm_model_focus_prev_window :: Ptr () -> IO ()
+xm_model_focus_prev_window raw =
+  withModel raw (\ref -> modifyIORef' ref focusPreviousWindow)
+
+xm_model_swap_focused_with_master :: Ptr () -> IO ()
+xm_model_swap_focused_with_master raw =
+  withModel raw (\ref -> modifyIORef' ref swapFocusedWithMaster)
+
+xm_model_focused_window :: Ptr () -> IO Word64
+xm_model_focused_window raw = do
+  ref <- modelRef raw
+  model <- readIORef ref
+  pure (maybe 0 id (modelFocused model))
+
 xm_model_next_layout :: Ptr () -> IO ()
 xm_model_next_layout raw =
   withModel raw (\ref -> modifyIORef' ref nextLayout)
@@ -116,5 +134,9 @@ foreign export ccall xm_model_destroy :: Ptr () -> IO ()
 foreign export ccall xm_model_add_window :: Ptr () -> Word64 -> IO ()
 foreign export ccall xm_model_remove_window :: Ptr () -> Word64 -> IO ()
 foreign export ccall xm_model_focus_window :: Ptr () -> Word64 -> IO ()
+foreign export ccall xm_model_focus_next_window :: Ptr () -> IO ()
+foreign export ccall xm_model_focus_prev_window :: Ptr () -> IO ()
+foreign export ccall xm_model_swap_focused_with_master :: Ptr () -> IO ()
+foreign export ccall xm_model_focused_window :: Ptr () -> IO Word64
 foreign export ccall xm_model_next_layout :: Ptr () -> IO ()
 foreign export ccall xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize

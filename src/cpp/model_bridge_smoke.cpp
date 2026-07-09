@@ -3,34 +3,63 @@
 #include "xmonad_miral_model.h"
 
 #include <array>
-#include <cassert>
 #include <cstddef>
+#include <cstdlib>
 #include <iostream>
+
+namespace
+{
+void expect(bool condition, char const* message)
+{
+    if (!condition)
+    {
+        std::cerr << "model_bridge_smoke: " << message << "\n";
+        std::exit(1);
+    }
+}
+}
 
 int main(int argc, char** argv)
 {
     hs_init(&argc, &argv);
 
     auto model = xm_model_create();
-    assert(model != nullptr);
+    expect(model != nullptr, "model handle is null");
 
     xm_model_add_window(model, 1);
     xm_model_add_window(model, 2);
+    xm_model_add_window(model, 3);
+    expect(xm_model_focused_window(model) == 3, "newest window is not focused");
 
-    std::array<xm_placement, 2> placements{};
+    xm_model_focus_next_window(model);
+    expect(xm_model_focused_window(model) == 1, "focus next did not wrap to first window");
+
+    xm_model_focus_prev_window(model);
+    expect(xm_model_focused_window(model) == 3, "focus previous did not wrap to last window");
+
+    xm_model_focus_window(model, 2);
+    xm_model_swap_focused_with_master(model);
+    expect(xm_model_focused_window(model) == 2, "swap did not preserve focused window");
+
+    std::array<xm_placement, 3> placements{};
     auto required = xm_model_layout(model, 0, 0, 1000, 800, placements.data(), placements.size());
 
-    assert(required == 2);
-    assert(placements[0].window_id == 1);
-    assert(placements[0].x == 0);
-    assert(placements[0].y == 0);
-    assert(placements[0].width == 500);
-    assert(placements[0].height == 800);
-    assert(placements[1].window_id == 2);
-    assert(placements[1].x == 500);
-    assert(placements[1].y == 0);
-    assert(placements[1].width == 500);
-    assert(placements[1].height == 800);
+    expect(required == 3, "layout did not report three placements");
+    expect(placements[0].window_id == 2, "master placement has wrong window id");
+    expect(placements[0].x == 0, "master placement has wrong x");
+    expect(placements[0].y == 0, "master placement has wrong y");
+    expect(placements[0].width == 500, "master placement has wrong width");
+    expect(placements[0].height == 800, "master placement has wrong height");
+    expect(placements[1].window_id == 1, "first stack placement has wrong window id");
+    expect(placements[1].x == 500, "first stack placement has wrong x");
+    expect(placements[1].y == 0, "first stack placement has wrong y");
+    expect(placements[1].width == 500, "first stack placement has wrong width");
+    expect(placements[1].height == 400, "first stack placement has wrong height");
+    expect(placements[2].window_id == 3, "second stack placement has wrong window id");
+    expect(placements[2].x == 500, "second stack placement has wrong x");
+    expect(placements[2].y == 400, "second stack placement has wrong y");
+    expect(placements[2].width == 500, "second stack placement has wrong width");
+    expect(placements[2].height == 400, "second stack placement has wrong height");
 
     xm_model_destroy(model);
     hs_exit();
