@@ -30,6 +30,10 @@ void xm_model_focus_prev_window(xm_model_handle model);
 void xm_model_swap_focused_with_master(xm_model_handle model);
 uint64_t xm_model_focused_window(xm_model_handle model);
 void xm_model_next_layout(xm_model_handle model);
+void xm_model_shrink_master(xm_model_handle model);
+void xm_model_expand_master(xm_model_handle model);
+void xm_model_grow_focused_vertical(xm_model_handle model);
+void xm_model_shrink_focused_vertical(xm_model_handle model);
 
 /* Returns bytes required including NUL; writes a NUL-terminated terminal command if capacity allows. */
 size_t xm_model_terminal(xm_model_handle model, char* out_terminal, size_t capacity);

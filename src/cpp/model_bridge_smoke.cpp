@@ -69,6 +69,24 @@ int main(int argc, char** argv)
     expect(placements[2].width == 500, "second stack placement has wrong width");
     expect(placements[2].height == 400, "second stack placement has wrong height");
 
+    xm_model_expand_master(model);
+    required = xm_model_layout(model, 0, 0, 1000, 800, placements.data(), placements.size());
+    expect(required == 3, "expanded layout did not report three placements");
+    expect(placements[0].window_id == 2, "expanded master placement has wrong window id");
+    expect(placements[0].width == 530, "expanded master placement has wrong width");
+    expect(placements[1].x == 530, "expanded first stack placement has wrong x");
+    expect(placements[1].width == 470, "expanded first stack placement has wrong width");
+
+    xm_model_focus_window(model, 1);
+    xm_model_grow_focused_vertical(model);
+    required = xm_model_layout(model, 0, 0, 1000, 800, placements.data(), placements.size());
+    expect(required == 3, "vertical resize layout did not report three placements");
+    expect(placements[1].window_id == 1, "grown vertical placement has wrong window id");
+    expect(placements[1].height == 405, "grown vertical placement has wrong height");
+    expect(placements[2].window_id == 3, "shrunk sibling placement has wrong window id");
+    expect(placements[2].y == 405, "shrunk sibling placement has wrong y");
+    expect(placements[2].height == 395, "shrunk sibling placement has wrong height");
+
     xm_model_destroy(model);
     hs_exit();
 

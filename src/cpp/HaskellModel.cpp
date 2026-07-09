@@ -66,6 +66,26 @@ void HaskellModel::next_layout()
     xm_model_next_layout(handle);
 }
 
+void HaskellModel::shrink_master()
+{
+    xm_model_shrink_master(handle);
+}
+
+void HaskellModel::expand_master()
+{
+    xm_model_expand_master(handle);
+}
+
+void HaskellModel::grow_focused_vertical()
+{
+    xm_model_grow_focused_vertical(handle);
+}
+
+void HaskellModel::shrink_focused_vertical()
+{
+    xm_model_shrink_focused_vertical(handle);
+}
+
 auto HaskellModel::terminal() const -> std::string
 {
     auto required = xm_model_terminal(handle, nullptr, 0);

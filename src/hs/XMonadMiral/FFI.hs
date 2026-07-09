@@ -104,6 +104,22 @@ xm_model_next_layout :: Ptr () -> IO ()
 xm_model_next_layout raw =
   withModel raw (\ref -> modifyIORef' ref nextLayout)
 
+xm_model_shrink_master :: Ptr () -> IO ()
+xm_model_shrink_master raw =
+  withModel raw (\ref -> modifyIORef' ref shrinkMaster)
+
+xm_model_expand_master :: Ptr () -> IO ()
+xm_model_expand_master raw =
+  withModel raw (\ref -> modifyIORef' ref expandMaster)
+
+xm_model_grow_focused_vertical :: Ptr () -> IO ()
+xm_model_grow_focused_vertical raw =
+  withModel raw (\ref -> modifyIORef' ref growFocusedVertical)
+
+xm_model_shrink_focused_vertical :: Ptr () -> IO ()
+xm_model_shrink_focused_vertical raw =
+  withModel raw (\ref -> modifyIORef' ref shrinkFocusedVertical)
+
 xm_model_terminal :: Ptr () -> Ptr CChar -> CSize -> IO CSize
 xm_model_terminal raw outTerminal (CSize capacity) = do
   ref <- modelRef raw
@@ -156,5 +172,9 @@ foreign export ccall xm_model_focus_prev_window :: Ptr () -> IO ()
 foreign export ccall xm_model_swap_focused_with_master :: Ptr () -> IO ()
 foreign export ccall xm_model_focused_window :: Ptr () -> IO Word64
 foreign export ccall xm_model_next_layout :: Ptr () -> IO ()
+foreign export ccall xm_model_shrink_master :: Ptr () -> IO ()
+foreign export ccall xm_model_expand_master :: Ptr () -> IO ()
+foreign export ccall xm_model_grow_focused_vertical :: Ptr () -> IO ()
+foreign export ccall xm_model_shrink_focused_vertical :: Ptr () -> IO ()
 foreign export ccall xm_model_terminal :: Ptr () -> Ptr CChar -> CSize -> IO CSize
 foreign export ccall xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize
