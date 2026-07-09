@@ -166,7 +166,7 @@ main = do
   assertEqual
     "vertical resize is no-op without focused group siblings"
     (placementsFor 0 0 1000 800 three)
-    (placementsFor 0 0 1000 800 (growFocusedVertical three))
+    (placementsFor 0 0 1000 800 (growFocusedVertical (focusWindow 1 three)))
 
   assertEqual
     "full layout ignores resize commands"

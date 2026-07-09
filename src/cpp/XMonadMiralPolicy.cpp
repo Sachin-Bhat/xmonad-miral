@@ -53,6 +53,16 @@ bool has_xmonad_shift_modifier(MirInputEventModifiers modifiers)
          primary == mir_input_event_modifier_meta);
 }
 
+bool has_xmonad_control_modifier(MirInputEventModifiers modifiers)
+{
+    auto const primary = modifiers & primary_modifiers;
+    auto const rest = modifiers & ~(primary_modifiers | mir_input_event_modifier_ctrl);
+    return rest == 0 &&
+        (modifiers & mir_input_event_modifier_ctrl) &&
+        (primary == mir_input_event_modifier_alt ||
+         primary == mir_input_event_modifier_meta);
+}
+
 bool spawn_shell_command(std::string const& command)
 {
     if (command.empty())
@@ -151,12 +161,45 @@ bool XMonadMiralPolicy::handle_keyboard_event(MirKeyboardEvent const* event)
             model->focus_prev_window();
             return focus_model_window();
 
+        case XKB_KEY_h:
+        case XKB_KEY_H:
+            model->shrink_master();
+            request_retile();
+            return true;
+
+        case XKB_KEY_l:
+        case XKB_KEY_L:
+            model->expand_master();
+            request_retile();
+            return true;
+
         case XKB_KEY_Return:
         case XKB_KEY_KP_Enter:
             return spawn_terminal();
 
         case XKB_KEY_space:
             model->next_layout();
+            request_retile();
+            return true;
+
+        default:
+            break;
+        }
+    }
+
+    if (has_xmonad_control_modifier(modifiers))
+    {
+        switch (keysym)
+        {
+        case XKB_KEY_j:
+        case XKB_KEY_J:
+            model->shrink_focused_vertical();
+            request_retile();
+            return true;
+
+        case XKB_KEY_k:
+        case XKB_KEY_K:
+            model->grow_focused_vertical();
             request_retile();
             return true;
 

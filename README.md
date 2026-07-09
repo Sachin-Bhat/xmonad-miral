@@ -74,6 +74,10 @@ The initial spike accepts either Alt or Super/Meta as `Mod`.
 | --- | --- |
 | `Mod+j` | Focus next window |
 | `Mod+k` | Focus previous window |
+| `Mod+h` | Shrink master area |
+| `Mod+l` | Expand master area |
+| `Mod+Ctrl+j` | Shrink focused window vertically |
+| `Mod+Ctrl+k` | Grow focused window vertically |
 | `Mod+Return` | Launch configured terminal |
 | `Mod+Shift+Return` | Swap focused window with master |
 | `Mod+Space` | Toggle layout |
@@ -121,6 +125,8 @@ Launch three clients, then verify:
 
 - `Mod+j` and `Mod+k` move focus between terminals.
 - `Mod+Return` launches the configured terminal.
+- `Mod+h` and `Mod+l` resize the master area horizontally.
+- `Mod+Ctrl+j` and `Mod+Ctrl+k` resize the focused terminal vertically.
 - `Mod+Shift+Return` moves the focused terminal into the master area.
 - `Mod+Space` toggles between tall and full layouts.
 - `Mod+Shift+c` closes the focused terminal.
