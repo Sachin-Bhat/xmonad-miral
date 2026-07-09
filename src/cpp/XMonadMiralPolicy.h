@@ -19,6 +19,7 @@ public:
     void handle_window_ready(miral::WindowInfo& window_info) override;
     void handle_modify_window(miral::WindowInfo& window_info, miral::WindowSpecification const& modifications) override;
     void handle_raise_window(miral::WindowInfo& window_info) override;
+    bool handle_keyboard_event(MirKeyboardEvent const* event) override;
 
     void advise_focus_gained(miral::WindowInfo const& window_info) override;
     void advise_delete_window(miral::WindowInfo const& window_info) override;
@@ -30,6 +31,8 @@ public:
 private:
     auto id_for(miral::Window const& window) -> std::uint64_t;
     void forget(miral::Window const& window);
+    bool focus_model_window();
+    bool close_active_window();
     void request_retile();
     void retile();
 

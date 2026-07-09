@@ -1,10 +1,53 @@
 #include "XMonadMiralPolicy.h"
 
+#include <miral/toolkit_event.h>
 #include <miral/window_manager_tools.h>
 #include <miral/window_specification.h>
 
+#include <xkbcommon/xkbcommon-keysyms.h>
+
 using mir::geometry::Point;
 using mir::geometry::Size;
+using miral::toolkit::mir_keyboard_event_action;
+using miral::toolkit::mir_keyboard_event_keysym;
+using miral::toolkit::mir_keyboard_event_modifiers;
+
+namespace
+{
+MirInputEventModifiers constexpr modifier_mask =
+    mir_input_event_modifier_alt |
+    mir_input_event_modifier_shift |
+    mir_input_event_modifier_ctrl |
+    mir_input_event_modifier_meta;
+
+MirInputEventModifiers constexpr primary_modifiers =
+    mir_input_event_modifier_alt |
+    mir_input_event_modifier_meta;
+
+auto normalized_modifiers(MirKeyboardEvent const* event) -> MirInputEventModifiers
+{
+    return mir_keyboard_event_modifiers(event) & modifier_mask;
+}
+
+bool has_xmonad_modifier(MirInputEventModifiers modifiers)
+{
+    auto const primary = modifiers & primary_modifiers;
+    auto const rest = modifiers & ~primary_modifiers;
+    return rest == 0 &&
+        (primary == mir_input_event_modifier_alt ||
+         primary == mir_input_event_modifier_meta);
+}
+
+bool has_xmonad_shift_modifier(MirInputEventModifiers modifiers)
+{
+    auto const primary = modifiers & primary_modifiers;
+    auto const rest = modifiers & ~(primary_modifiers | mir_input_event_modifier_shift);
+    return rest == 0 &&
+        (modifiers & mir_input_event_modifier_shift) &&
+        (primary == mir_input_event_modifier_alt ||
+         primary == mir_input_event_modifier_meta);
+}
+}
 
 XMonadMiralPolicy::XMonadMiralPolicy(
     miral::WindowManagerTools const& tools,
@@ -47,6 +90,54 @@ void XMonadMiralPolicy::handle_raise_window(miral::WindowInfo& window_info)
     auto const known_window = ids_by_window.find(window_info.window());
     if (known_window != ids_by_window.end())
         model->focus_window(known_window->second);
+}
+
+bool XMonadMiralPolicy::handle_keyboard_event(MirKeyboardEvent const* event)
+{
+    if (miral::FloatingWindowManager::handle_keyboard_event(event))
+        return true;
+
+    if (mir_keyboard_event_action(event) != mir_keyboard_action_down)
+        return false;
+
+    auto const modifiers = normalized_modifiers(event);
+    auto const keysym = mir_keyboard_event_keysym(event);
+
+    if (has_xmonad_modifier(modifiers))
+    {
+        switch (keysym)
+        {
+        case XKB_KEY_j:
+        case XKB_KEY_J:
+            model->focus_next_window();
+            return focus_model_window();
+
+        case XKB_KEY_k:
+        case XKB_KEY_K:
+            model->focus_prev_window();
+            return focus_model_window();
+
+        case XKB_KEY_Return:
+        case XKB_KEY_KP_Enter:
+            model->swap_focused_with_master();
+            focus_model_window();
+            request_retile();
+            return true;
+
+        case XKB_KEY_space:
+            model->next_layout();
+            request_retile();
+            return true;
+
+        default:
+            break;
+        }
+    }
+
+    if (has_xmonad_shift_modifier(modifiers) && (keysym == XKB_KEY_c || keysym == XKB_KEY_C))
+        return close_active_window();
+
+    return false;
 }
 
 void XMonadMiralPolicy::advise_focus_gained(miral::WindowInfo const& window_info)
@@ -113,6 +204,37 @@ void XMonadMiralPolicy::forget(miral::Window const& window)
     model->remove_window(window_id);
     windows_by_id.erase(window_id);
     ids_by_window.erase(known_window);
+}
+
+bool XMonadMiralPolicy::focus_model_window()
+{
+    auto const focused = model->focused_window();
+    if (!focused)
+        return false;
+
+    auto const known_window = windows_by_id.find(*focused);
+    if (known_window == windows_by_id.end())
+        return false;
+
+    if (!known_window->second)
+        return false;
+
+    auto const selected = tools.select_active_window(known_window->second);
+    if (selected)
+        tools.raise_tree(selected);
+
+    return true;
+}
+
+bool XMonadMiralPolicy::close_active_window()
+{
+    if (auto const active = tools.active_window())
+    {
+        tools.ask_client_to_close(active);
+        return true;
+    }
+
+    return false;
 }
 
 void XMonadMiralPolicy::request_retile()
