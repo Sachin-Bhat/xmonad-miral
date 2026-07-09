@@ -4,6 +4,11 @@
 #include <miral/window_manager_tools.h>
 #include <miral/window_specification.h>
 
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <string>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 using mir::geometry::Point;
@@ -46,6 +51,35 @@ bool has_xmonad_shift_modifier(MirInputEventModifiers modifiers)
         (modifiers & mir_input_event_modifier_shift) &&
         (primary == mir_input_event_modifier_alt ||
          primary == mir_input_event_modifier_meta);
+}
+
+bool spawn_shell_command(std::string const& command)
+{
+    if (command.empty())
+        return false;
+
+    auto const child = fork();
+    if (child < 0)
+        return false;
+
+    if (child == 0)
+    {
+        auto const grandchild = fork();
+        if (grandchild == 0)
+        {
+            execl("/bin/sh", "sh", "-lc", command.c_str(), nullptr);
+            _exit(127);
+        }
+
+        _exit(grandchild < 0 ? 127 : 0);
+    }
+
+    int status = 0;
+    while (waitpid(child, &status, 0) < 0 && errno == EINTR)
+    {
+    }
+
+    return true;
 }
 }
 
@@ -119,10 +153,7 @@ bool XMonadMiralPolicy::handle_keyboard_event(MirKeyboardEvent const* event)
 
         case XKB_KEY_Return:
         case XKB_KEY_KP_Enter:
-            model->swap_focused_with_master();
-            focus_model_window();
-            request_retile();
-            return true;
+            return spawn_terminal();
 
         case XKB_KEY_space:
             model->next_layout();
@@ -134,8 +165,25 @@ bool XMonadMiralPolicy::handle_keyboard_event(MirKeyboardEvent const* event)
         }
     }
 
-    if (has_xmonad_shift_modifier(modifiers) && (keysym == XKB_KEY_c || keysym == XKB_KEY_C))
-        return close_active_window();
+    if (has_xmonad_shift_modifier(modifiers))
+    {
+        switch (keysym)
+        {
+        case XKB_KEY_Return:
+        case XKB_KEY_KP_Enter:
+            model->swap_focused_with_master();
+            focus_model_window();
+            request_retile();
+            return true;
+
+        case XKB_KEY_c:
+        case XKB_KEY_C:
+            return close_active_window();
+
+        default:
+            break;
+        }
+    }
 
     return false;
 }
@@ -235,6 +283,11 @@ bool XMonadMiralPolicy::close_active_window()
     }
 
     return false;
+}
+
+bool XMonadMiralPolicy::spawn_terminal()
+{
+    return spawn_shell_command(model->terminal());
 }
 
 void XMonadMiralPolicy::request_retile()

@@ -33,6 +33,7 @@ private:
     void forget(miral::Window const& window);
     bool focus_model_window();
     bool close_active_window();
+    bool spawn_terminal();
     void request_retile();
     void retile();
 

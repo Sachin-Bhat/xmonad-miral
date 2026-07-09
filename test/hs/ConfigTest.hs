@@ -25,13 +25,13 @@ main = do
   assertEqual "terminal override is stored" "wezterm" (terminal config)
   assertEqual "workspace defaults follow xmonad convention" (map show [1 :: Int .. 9]) (workspaces config)
   assertEqual
-    "mod-shift-return spawns configured terminal"
+    "mod-return spawns configured terminal"
     (Just (spawn "wezterm"))
-    (Map.lookup (mod4Mask .|. shiftMask, xK_Return) (keys config config))
-  assertEqual
-    "mod-return swaps focused window with master"
-    (Just swapMaster)
     (Map.lookup (mod4Mask, xK_Return) (keys config config))
+  assertEqual
+    "mod-shift-return swaps focused window with master"
+    (Just swapMaster)
+    (Map.lookup (mod4Mask .|. shiftMask, xK_Return) (keys config config))
   assertEqual
     "mod-shift-c is kill"
     (Just kill)

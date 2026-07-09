@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 class HaskellModel
@@ -34,6 +35,7 @@ public:
     void swap_focused_with_master();
     auto focused_window() const -> std::optional<std::uint64_t>;
     void next_layout();
+    auto terminal() const -> std::string;
 
     auto layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>;
 

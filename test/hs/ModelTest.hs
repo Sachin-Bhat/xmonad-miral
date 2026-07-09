@@ -128,6 +128,9 @@ main = do
     ]
     (placementsFor 0 0 700 500 configuredModel)
 
+  let configuredTerminalModel = modelFromConfig Config.def { Config.terminal = "wezterm" }
+  assertEqual "modelFromConfig reads configured terminal" "wezterm" (modelTerminal configuredTerminalModel)
+
   let focusBase = addWindow 3 (addWindow 2 (addWindow 1 emptyModel))
   assertEqual "focus base order" [1, 2, 3] (modelWindows focusBase)
   assertEqual "focus base starts on newest window" (Just 3) (modelFocused focusBase)

@@ -66,6 +66,20 @@ void HaskellModel::next_layout()
     xm_model_next_layout(handle);
 }
 
+auto HaskellModel::terminal() const -> std::string
+{
+    auto required = xm_model_terminal(handle, nullptr, 0);
+    std::string buffer(required, '\0');
+
+    required = xm_model_terminal(handle, buffer.data(), buffer.size());
+    buffer.resize(required);
+
+    if (!buffer.empty() && buffer.back() == '\0')
+        buffer.pop_back();
+
+    return buffer;
+}
+
 auto HaskellModel::layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>
 {
     auto effective_capacity = std::max<std::size_t>(capacity, 1);

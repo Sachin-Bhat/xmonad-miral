@@ -7,6 +7,7 @@ module XMonadMiral.Model
   , modelFromConfig
   , modelWindows
   , modelFocused
+  , modelTerminal
   , modelLayout
   , setLayoutHook
   , addWindow
@@ -42,6 +43,7 @@ data Placement = Placement
 data Model = Model
   { modelWindows :: ![WindowId]
   , modelFocused :: !(Maybe WindowId)
+  , modelTerminal :: !String
   , modelLayoutHook :: !LayoutHook
   , modelLayoutIndex :: !Int
   } deriving (Eq, Show)
@@ -53,6 +55,7 @@ modelFromConfig :: Config.XConfig -> Model
 modelFromConfig config = Model
   { modelWindows = []
   , modelFocused = Nothing
+  , modelTerminal = Config.terminal config
   , modelLayoutHook = Config.layoutHook config
   , modelLayoutIndex = 0
   }

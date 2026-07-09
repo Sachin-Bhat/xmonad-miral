@@ -31,6 +31,9 @@ void xm_model_swap_focused_with_master(xm_model_handle model);
 uint64_t xm_model_focused_window(xm_model_handle model);
 void xm_model_next_layout(xm_model_handle model);
 
+/* Returns bytes required including NUL; writes a NUL-terminated terminal command if capacity allows. */
+size_t xm_model_terminal(xm_model_handle model, char* out_terminal, size_t capacity);
+
 /* Returns the total placements required; writes only as many as capacity. */
 size_t xm_model_layout(
     xm_model_handle model,

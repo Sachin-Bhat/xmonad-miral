@@ -5,7 +5,9 @@ module XMonadMiral.FFI where
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
 import Data.Int (Int32)
 import Data.Word (Word32, Word64)
-import Foreign.C.Types (CInt(..), CSize(..), CUInt(..))
+import Foreign.C.String (withCStringLen)
+import Foreign.C.Types (CChar, CInt(..), CSize(..), CUInt(..))
+import Foreign.Marshal.Utils (copyBytes)
 import Foreign.Ptr (Ptr)
 import Foreign.StablePtr
   ( StablePtr
@@ -102,6 +104,21 @@ xm_model_next_layout :: Ptr () -> IO ()
 xm_model_next_layout raw =
   withModel raw (\ref -> modifyIORef' ref nextLayout)
 
+xm_model_terminal :: Ptr () -> Ptr CChar -> CSize -> IO CSize
+xm_model_terminal raw outTerminal (CSize capacity) = do
+  ref <- modelRef raw
+  model <- readIORef ref
+  withCStringLen (modelTerminal model) $ \(source, terminalLength) -> do
+    let required = terminalLength + 1
+        capacityInt = fromIntegral capacity
+    if capacityInt > 0
+      then do
+        let copyLength = min terminalLength (capacityInt - 1)
+        copyBytes outTerminal source copyLength
+        pokeElemOff outTerminal copyLength 0
+      else pure ()
+    pure (fromIntegral required)
+
 xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize
 xm_model_layout raw (CInt x) (CInt y) (CUInt width) (CUInt height) outPlacements (CSize capacity) = do
   ref <- modelRef raw
@@ -139,4 +156,5 @@ foreign export ccall xm_model_focus_prev_window :: Ptr () -> IO ()
 foreign export ccall xm_model_swap_focused_with_master :: Ptr () -> IO ()
 foreign export ccall xm_model_focused_window :: Ptr () -> IO Word64
 foreign export ccall xm_model_next_layout :: Ptr () -> IO ()
+foreign export ccall xm_model_terminal :: Ptr () -> Ptr CChar -> CSize -> IO CSize
 foreign export ccall xm_model_layout :: Ptr () -> CInt -> CInt -> CUInt -> CUInt -> Ptr CPlacement -> CSize -> IO CSize

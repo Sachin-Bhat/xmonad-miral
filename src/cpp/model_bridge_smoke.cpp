@@ -3,9 +3,11 @@
 #include "xmonad_miral_model.h"
 
 #include <array>
+#include <cstring>
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 
 namespace
 {
@@ -25,6 +27,12 @@ int main(int argc, char** argv)
 
     auto model = xm_model_create();
     expect(model != nullptr, "model handle is null");
+
+    auto terminal_required = xm_model_terminal(model, nullptr, 0);
+    std::string terminal(terminal_required, '\0');
+    auto terminal_written = xm_model_terminal(model, terminal.data(), terminal.size());
+    expect(terminal_written == terminal_required, "terminal ABI size changed between calls");
+    expect(std::strcmp(terminal.c_str(), "xterm") == 0, "default terminal is not xterm");
 
     xm_model_add_window(model, 1);
     xm_model_add_window(model, 2);

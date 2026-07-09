@@ -74,7 +74,8 @@ The initial spike accepts either Alt or Super/Meta as `Mod`.
 | --- | --- |
 | `Mod+j` | Focus next window |
 | `Mod+k` | Focus previous window |
-| `Mod+Return` | Swap focused window with master |
+| `Mod+Return` | Launch configured terminal |
+| `Mod+Shift+Return` | Swap focused window with master |
 | `Mod+Space` | Toggle layout |
 | `Mod+Shift+c` | Ask focused client to close |
 
@@ -119,7 +120,8 @@ WAYLAND_DISPLAY=xmonad-miral-test wezterm --config enable_wayland=true start --a
 Launch three clients, then verify:
 
 - `Mod+j` and `Mod+k` move focus between terminals.
-- `Mod+Return` moves the focused terminal into the master area.
+- `Mod+Return` launches the configured terminal.
+- `Mod+Shift+Return` moves the focused terminal into the master area.
 - `Mod+Space` toggles between tall and full layouts.
 - `Mod+Shift+c` closes the focused terminal.
 

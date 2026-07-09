@@ -132,8 +132,8 @@ kill = X [Kill]
 defaultKeys :: XConfig -> Map.Map (KeyMask, KeySym) (X ())
 defaultKeys config =
   Map.fromList
-    [ ((modMask config .|. shiftMask, xK_Return), spawn (terminal config))
-    , ((modMask config, xK_Return), swapMaster)
+    [ ((modMask config, xK_Return), spawn (terminal config))
+    , ((modMask config .|. shiftMask, xK_Return), swapMaster)
     , ((modMask config, xK_j), focusDown)
     , ((modMask config, xK_k), focusUp)
     , ((modMask config, xK_space), nextLayout)
