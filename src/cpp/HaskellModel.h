@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 class HaskellModel
@@ -28,6 +29,10 @@ public:
     void add_window(std::uint64_t window_id);
     void remove_window(std::uint64_t window_id);
     void focus_window(std::uint64_t window_id);
+    void focus_next_window();
+    void focus_prev_window();
+    void swap_focused_with_master();
+    auto focused_window() const -> std::optional<std::uint64_t>;
     void next_layout();
 
     auto layout(mir::geometry::Rectangle const& output, std::size_t capacity) const -> std::vector<xm_placement>;

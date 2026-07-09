@@ -37,6 +37,30 @@ void HaskellModel::focus_window(std::uint64_t window_id)
     xm_model_focus_window(handle, window_id);
 }
 
+void HaskellModel::focus_next_window()
+{
+    xm_model_focus_next_window(handle);
+}
+
+void HaskellModel::focus_prev_window()
+{
+    xm_model_focus_prev_window(handle);
+}
+
+void HaskellModel::swap_focused_with_master()
+{
+    xm_model_swap_focused_with_master(handle);
+}
+
+auto HaskellModel::focused_window() const -> std::optional<std::uint64_t>
+{
+    auto const window_id = xm_model_focused_window(handle);
+    if (window_id == 0)
+        return std::nullopt;
+
+    return window_id;
+}
+
 void HaskellModel::next_layout()
 {
     xm_model_next_layout(handle);
