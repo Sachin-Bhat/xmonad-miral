@@ -66,6 +66,20 @@ cmake --build build --target example_config --parallel 8
 ./build/example-xmonad-miral --help
 ```
 
+## Keybindings
+
+The initial spike accepts either Alt or Super/Meta as `Mod`.
+
+| Binding | Action |
+| --- | --- |
+| `Mod+j` | Focus next window |
+| `Mod+k` | Focus previous window |
+| `Mod+Return` | Swap focused window with master |
+| `Mod+Space` | Toggle layout |
+| `Mod+Shift+c` | Ask focused client to close |
+
+MirAL's `FloatingWindowManager` bindings still run first, including `Alt+F4`.
+
 ## No-MirAL Test Path
 
 ```sh
@@ -93,6 +107,21 @@ export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export WAYLAND_DISPLAY=xmonad-miral-test
 <client>
 ```
+
+Keyboard check with WezTerm:
+
+```sh
+. ./scripts/dev-env.sh
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+WAYLAND_DISPLAY=xmonad-miral-test wezterm --config enable_wayland=true start --always-new-process --cwd .
+```
+
+Launch three clients, then verify:
+
+- `Mod+j` and `Mod+k` move focus between terminals.
+- `Mod+Return` moves the focused terminal into the master area.
+- `Mod+Space` toggles between tall and full layouts.
+- `Mod+Shift+c` closes the focused terminal.
 
 ## License
 
