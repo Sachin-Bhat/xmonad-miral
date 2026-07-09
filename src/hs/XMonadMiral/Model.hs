@@ -12,11 +12,15 @@ module XMonadMiral.Model
   , addWindow
   , removeWindow
   , focusWindow
+  , focusNextWindow
+  , focusPreviousWindow
+  , swapFocusedWithMaster
   , nextLayout
   , placementsFor
   ) where
 
 import Data.Int (Int32)
+import Data.List (elemIndex)
 import Data.Word (Word32, Word64)
 import qualified XMonadMiral.Config as Config
 import XMonadMiral.Layout
@@ -86,6 +90,19 @@ focusWindow windowId model
   | windowId `elem` modelWindows model = model { modelFocused = Just windowId }
   | otherwise = model
 
+focusNextWindow :: Model -> Model
+focusNextWindow = focusRelative 1
+
+focusPreviousWindow :: Model -> Model
+focusPreviousWindow = focusRelative (-1)
+
+swapFocusedWithMaster :: Model -> Model
+swapFocusedWithMaster model =
+  case modelFocused model of
+    Just focused | focused `elem` modelWindows model ->
+      model { modelWindows = focused : filter (/= focused) (modelWindows model) }
+    _ -> model
+
 nextLayout :: Model -> Model
 nextLayout model =
   model
@@ -142,6 +159,19 @@ verticalStack x y width height count =
             let (rect, nextOffsetY) = mkRect index offsetY
             in rect : go (index + 1) nextOffsetY
   in go 0 0
+
+focusRelative :: Int -> Model -> Model
+focusRelative step model =
+  case modelWindows model of
+    [] -> model
+    windows ->
+      let currentIndex =
+            case modelFocused model >>= (`elemIndex` windows) of
+              Just index -> index
+              Nothing | step < 0 -> 0
+              Nothing -> -1
+          nextIndex = (currentIndex + step) `mod` length windows
+      in model { modelFocused = Just (windows !! nextIndex) }
 
 lastMaybe :: [a] -> Maybe a
 lastMaybe [] = Nothing

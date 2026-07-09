@@ -128,4 +128,29 @@ main = do
     ]
     (placementsFor 0 0 700 500 configuredModel)
 
+  let focusBase = addWindow 3 (addWindow 2 (addWindow 1 emptyModel))
+  assertEqual "focus base order" [1, 2, 3] (modelWindows focusBase)
+  assertEqual "focus base starts on newest window" (Just 3) (modelFocused focusBase)
+
+  let focusWrappedNext = focusNextWindow focusBase
+  assertEqual "focus next wraps from last to first" (Just 1) (modelFocused focusWrappedNext)
+
+  let focusWrappedPrevious = focusPreviousWindow focusWrappedNext
+  assertEqual "focus previous wraps from first to last" (Just 3) (modelFocused focusWrappedPrevious)
+
+  let focusMiddle = focusWindow 2 focusBase
+  assertEqual "focus next advances in window order" (Just 3) (modelFocused (focusNextWindow focusMiddle))
+  assertEqual "focus previous moves backward in window order" (Just 1) (modelFocused (focusPreviousWindow focusMiddle))
+
+  let swapped = swapFocusedWithMaster focusMiddle
+  assertEqual "swap focused with master moves focus to head" [2, 1, 3] (modelWindows swapped)
+  assertEqual "swap focused with master preserves focus" (Just 2) (modelFocused swapped)
+  assertEqual
+    "swapped focused window becomes master placement"
+    [ Placement 2 (Rect 0 0 500 800)
+    , Placement 1 (Rect 500 0 500 400)
+    , Placement 3 (Rect 500 400 500 400)
+    ]
+    (placementsFor 0 0 1000 800 swapped)
+
   putStrLn "ModelTest: PASS"
