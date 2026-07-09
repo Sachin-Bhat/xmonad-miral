@@ -37,6 +37,22 @@ main = do
     (Just kill)
     (Map.lookup (mod4Mask .|. shiftMask, xK_c) (keys config config))
   assertEqual
+    "mod-h shrinks master area"
+    (Just shrink)
+    (Map.lookup (mod4Mask, xK_h) (keys config config))
+  assertEqual
+    "mod-l expands master area"
+    (Just expand)
+    (Map.lookup (mod4Mask, xK_l) (keys config config))
+  assertEqual
+    "mod-ctrl-k grows focused window vertically"
+    (Just growVertical)
+    (Map.lookup (mod4Mask .|. controlMask, xK_k) (keys config config))
+  assertEqual
+    "mod-ctrl-j shrinks focused window vertically"
+    (Just shrinkVertical)
+    (Map.lookup (mod4Mask .|. controlMask, xK_j) (keys config config))
+  assertEqual
     "x actions compose in order"
     [Spawn "a", Kill]
     (runX (spawn "a" <> kill))

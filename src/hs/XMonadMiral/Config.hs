@@ -17,6 +17,10 @@ module XMonadMiral.Config
   , focusDown
   , focusUp
   , swapMaster
+  , shrink
+  , expand
+  , growVertical
+  , shrinkVertical
   , nextLayout
   , kill
   , appId
@@ -33,10 +37,13 @@ module XMonadMiral.Config
   , mod1Mask
   , mod4Mask
   , shiftMask
+  , controlMask
   , xK_Return
   , xK_space
+  , xK_h
   , xK_j
   , xK_k
+  , xK_l
   , xK_c
   , (.|.)
   ) where
@@ -106,6 +113,10 @@ data XAction
   | FocusDown
   | FocusUp
   | SwapMaster
+  | Shrink
+  | Expand
+  | GrowVertical
+  | ShrinkVertical
   | NextLayout
   | Kill
   deriving (Eq, Show)
@@ -122,6 +133,18 @@ focusUp = X [FocusUp]
 swapMaster :: X ()
 swapMaster = X [SwapMaster]
 
+shrink :: X ()
+shrink = X [Shrink]
+
+expand :: X ()
+expand = X [Expand]
+
+growVertical :: X ()
+growVertical = X [GrowVertical]
+
+shrinkVertical :: X ()
+shrinkVertical = X [ShrinkVertical]
+
 -- Config action name stays as `nextLayout`; qualify XMonadMiral.Model when both are imported.
 nextLayout :: X ()
 nextLayout = X [NextLayout]
@@ -136,6 +159,10 @@ defaultKeys config =
     , ((modMask config .|. shiftMask, xK_Return), swapMaster)
     , ((modMask config, xK_j), focusDown)
     , ((modMask config, xK_k), focusUp)
+    , ((modMask config, xK_h), shrink)
+    , ((modMask config, xK_l), expand)
+    , ((modMask config .|. controlMask, xK_k), growVertical)
+    , ((modMask config .|. controlMask, xK_j), shrinkVertical)
     , ((modMask config, xK_space), nextLayout)
     , ((modMask config .|. shiftMask, xK_c), kill)
     ]
@@ -214,17 +241,26 @@ mod4Mask = 0x0040
 shiftMask :: KeyMask
 shiftMask = 0x0001
 
+controlMask :: KeyMask
+controlMask = 0x0004
+
 xK_Return :: KeySym
 xK_Return = 0xff0d
 
 xK_space :: KeySym
 xK_space = 0x0020
 
+xK_h :: KeySym
+xK_h = 0x0068
+
 xK_j :: KeySym
 xK_j = 0x006a
 
 xK_k :: KeySym
 xK_k = 0x006b
+
+xK_l :: KeySym
+xK_l = 0x006c
 
 xK_c :: KeySym
 xK_c = 0x0063

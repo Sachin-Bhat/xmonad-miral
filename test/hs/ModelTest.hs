@@ -119,6 +119,60 @@ main = do
   let afterThirdAdvance = nextLayout afterSecondAdvance
   assertEqual "three-layout hook wraps to first layout" (Tall 2 (3 / 100) (1 / 2)) (modelLayout afterThirdAdvance)
 
+  let shrunkMaster = shrinkMaster three
+  assertEqual
+    "shrinkMaster reduces tall master width by layout delta"
+    [ Placement 1 (Rect 0 0 470 800)
+    , Placement 2 (Rect 470 0 530 400)
+    , Placement 3 (Rect 470 400 530 400)
+    ]
+    (placementsFor 0 0 1000 800 shrunkMaster)
+
+  let expandedMaster = expandMaster three
+  assertEqual
+    "expandMaster increases tall master width by layout delta"
+    [ Placement 1 (Rect 0 0 530 800)
+    , Placement 2 (Rect 530 0 470 400)
+    , Placement 3 (Rect 530 400 470 400)
+    ]
+    (placementsFor 0 0 1000 800 expandedMaster)
+
+  let highRatioModel = setLayoutHook (only (Tall 1 (3 / 10) (9 / 10))) three
+  assertEqual
+    "expandMaster clamps tall ratio to one"
+    [ Placement 1 (Rect 0 0 1000 800)
+    , Placement 2 (Rect 1000 0 0 400)
+    , Placement 3 (Rect 1000 400 0 400)
+    ]
+    (placementsFor 0 0 1000 800 (expandMaster highRatioModel))
+
+  let focusedStackTop = focusWindow 2 three
+  assertEqual
+    "growFocusedVertical increases focused stack window height"
+    [ Placement 1 (Rect 0 0 500 800)
+    , Placement 2 (Rect 500 0 500 405)
+    , Placement 3 (Rect 500 405 500 395)
+    ]
+    (placementsFor 0 0 1000 800 (growFocusedVertical focusedStackTop))
+
+  assertEqual
+    "shrinkFocusedVertical decreases focused stack window height"
+    [ Placement 1 (Rect 0 0 500 800)
+    , Placement 2 (Rect 500 0 500 393)
+    , Placement 3 (Rect 500 393 500 407)
+    ]
+    (placementsFor 0 0 1000 800 (shrinkFocusedVertical focusedStackTop))
+
+  assertEqual
+    "vertical resize is no-op without focused group siblings"
+    (placementsFor 0 0 1000 800 three)
+    (placementsFor 0 0 1000 800 (growFocusedVertical three))
+
+  assertEqual
+    "full layout ignores resize commands"
+    (placementsFor 0 0 1000 800 full)
+    (placementsFor 0 0 1000 800 (growFocusedVertical (expandMaster full)))
+
   let configuredModel = addWindow 2 (addWindow 1 (modelFromConfig Config.def { Config.layoutHook = Full ||| Tall 1 (3 / 100) (1 / 2) }))
   assertEqual "modelFromConfig reads initial layout hook" Full (modelLayout configuredModel)
   assertEqual
